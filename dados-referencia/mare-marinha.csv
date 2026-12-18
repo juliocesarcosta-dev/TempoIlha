@@ -1,0 +1,4 @@
+# Preamares e baixa-mares copiadas da tábua de marés oficial da Marinha (CHM/DHN).
+# Use a estação "Porto de São Luís" ou "Terminal da Ponta da Madeira / Itaqui". Horário local (UTC-3), altura em metros.
+# Quanto mais dias (ideal: 2 a 3 meses, incluindo marés de sizígia e de quadratura), melhor a calibração.
+data,hora,altura_m

@@ -1,0 +1,4 @@
+# Ocorrências reais de alagamento na ilha, 2024 a 2026. Uma linha por ponto alagado.
+# data_hora no horário local (UTC-3). alagou: sim (padrão) ou nao. Linhas com # são ignoradas.
+# Fontes: Defesa Civil de São Luís/São José de Ribamar (pedido via LAI), Cemaden, S2ID, imprensa local.
+data_hora,bairro,municipio,latitude,longitude,fonte,alagou,descricao

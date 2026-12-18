@@ -1,11 +1,23 @@
 
-export function coordenadasUsuario(setLatitude: (latitude: number) => void, setLongitude: (longitude: number) => void) {
-    if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition((position) => {
+export function coordenadasUsuario(
+    setLatitude: (latitude: number) => void,
+    setLongitude: (longitude: number) => void,
+    aoFalhar?: (motivo: string) => void,
+) {
+    if (!navigator.geolocation) {
+        aoFalhar?.("Seu navegador não oferece localização.");
+        return;
+    }
+    navigator.geolocation.getCurrentPosition(
+        (position) => {
             setLatitude(position.coords.latitude);
             setLongitude(position.coords.longitude);
-        });
-    }
+        },
+        (erro) => aoFalhar?.(erro.code === erro.PERMISSION_DENIED
+            ? "Você não permitiu o acesso à localização."
+            : "Não foi possível obter sua localização."),
+        { timeout: 15000, maximumAge: 10 * 60 * 1000 },
+    );
 }
 
 export async function getMunicipioDoUsuario(latitude: number, longitude: number): Promise<string> {

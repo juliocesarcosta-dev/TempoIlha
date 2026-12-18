@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tempo Ilha · Diagramas da plataforma</title>
+  <style>
+    :root { --anil:#1c3f94; --anil-escuro:#11285c; --cal:#f7f3ea; --linha:#ddd3bf; --tinta:#1b2130; --suave:#5b6272; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--cal); color:var(--tinta); font:16px/1.55 system-ui, sans-serif; }
+    header { background:var(--anil-escuro); color:var(--cal); padding:40px 24px 32px; }
+    header p { margin:0; color:#f7f3eabb; font-size:14px; }
+    header h1 { margin:6px 0 0; font:600 34px/1.15 Georgia, serif; }
+    main { max-width:1100px; margin:0 auto; padding:24px; }
+    h2 { font:600 22px/1.3 Georgia, serif; color:var(--anil-escuro); margin:40px 0 12px; }
+    .cartao { background:#fff; border:1px solid var(--linha); border-radius:16px; padding:24px; overflow-x:auto; }
+    .mermaid { margin:0; display:flex; justify-content:center; }
+    footer { max-width:1100px; margin:0 auto; padding:24px; color:var(--suave); font-size:13px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div style="max-width:1100px;margin:0 auto">
+      <p>Documentação técnica · versão 0.2</p>
+      <h1>Tempo Ilha: diagramas da plataforma</h1>
+    </div>
+  </header>
+  <main>
+    <section>
+      <h2>4.1 Contexto</h2>
+      <div class="cartao"><pre class="mermaid">
+flowchart LR
+    morador([Morador / pescador / banhista])
+    cron([Agendador&lt;br/&gt;cron, Vercel Cron, GitHub Actions])
+
+    subgraph TI[Tempo Ilha]
+        web[Site Next.js&lt;br/&gt;navegador]
+        api[Rotas /api&lt;br/&gt;servidor Next.js]
+    end
+
+    db[(Supabase&lt;br/&gt;Postgres)]
+    om[Open-Meteo&lt;br/&gt;clima, mar, ar,&lt;br/&gt;altitude, histórico]
+    geo[BigDataCloud +&lt;br/&gt;Nominatim/OSM&lt;br/&gt;município e bairro]
+    wa[WhatsApp&lt;br/&gt;Cloud API]
+
+    morador -- usa --&gt; web
+    web -- previsão e maré --&gt; om
+    web -- endereço --&gt; geo
+    web -- relatos e inscrições --&gt; api
+    cron -- a cada 30–60 min --&gt; api
+    api -- lê e grava --&gt; db
+    api -- chuva e maré --&gt; om
+    api -- envia alerta --&gt; wa
+    wa -- mensagem --&gt; morador
+</pre></div>
+    </section>
+    <section>
+      <h2>4.2 Componentes</h2>
+      <div class="cartao"><pre class="mermaid">
+flowchart LR
+    subgraph NAV[Navegador]
+        direction TB
+        page[app/page.tsx&lt;br/&gt;só junta as peças]
+        hooks[hooks/&lt;br/&gt;useLocalizacao · useDadosDoLocal&lt;br/&gt;useRelatos · useAnalises]
+        ui[componentes/&lt;br/&gt;layout · inicio · para-voce&lt;br/&gt;pesca · graficos · parceiros]
+        utils[utils/&lt;br/&gt;analises · moderacao · lua&lt;br/&gt;calibracaoMare · painel]
+        svc[services/&lt;br/&gt;clima · mar · ar · usuario&lt;br/&gt;bairros · praia · relatos]
+        page --&gt; hooks
+        page --&gt; ui
+        hooks --&gt; svc
+        hooks --&gt; utils
+    end
+
+    subgraph SRV[Servidor Next.js]
+        direction TB
+        rotas[Rotas /api&lt;br/&gt;relatos · relatos/id/avaliacao&lt;br/&gt;alertas/inscricao · alertas/disparar]
+        dados[lib/dados.ts]
+        zap[lib/whatsapp.ts]
+        rotas --&gt; dados
+        rotas --&gt; zap
+    end
+
+    ext[APIs públicas&lt;br/&gt;Open-Meteo, BigDataCloud,&lt;br/&gt;Nominatim, tiles OSM]
+    supa[(Supabase)]
+    json[(JSON em data/&lt;br/&gt;desenvolvimento e testes)]
+    meta[WhatsApp Cloud API]
+
+    svc -- dados públicos --&gt; ext
+    svc -- relatos, votos e inscrições --&gt; rotas
+    rotas -- chuva por ponto e maré --&gt; ext
+    dados --&gt; supa
+    dados -. sem Supabase .-&gt; json
+    zap --&gt; meta
+</pre></div>
+    </section>
+    <section>
+      <h2>5.1 Abrir o site</h2>
+      <div class="cartao"><pre class="mermaid">
+sequenceDiagram
+    autonumber
+    actor P as Pessoa
+    participant N as Navegador (page.tsx + hooks)
+    participant G as GPS do aparelho
+    participant API as /api/relatos
+    participant OM as Open-Meteo
+    participant GEO as BigDataCloud / Nominatim
+
+    P-&gt;&gt;N: abre o site
+    N-&gt;&gt;G: pede a localização
+    N-&gt;&gt;API: GET relatos das últimas 24 h
+    API--&gt;&gt;N: lista de relatos
+    alt permissão negada ou sem GPS
+        G--&gt;&gt;N: erro
+        N--&gt;&gt;P: &quot;Não conseguimos sua localização&quot; + botão tentar de novo
+    else localização obtida
+        G--&gt;&gt;N: latitude e longitude
+        par busca em paralelo
+            N-&gt;&gt;GEO: município e bairro
+            N-&gt;&gt;OM: tempo atual, 4 dias hora a hora, 7 dias
+            N-&gt;&gt;OM: maré e ondas (ponto da baía)
+            N-&gt;&gt;OM: altitude, qualidade do ar, média de 5 anos
+        end
+        OM--&gt;&gt;N: dados
+        GEO--&gt;&gt;N: endereço
+        N-&gt;&gt;N: calcula risco, sizígia, pesca, melhor hora de praia
+        N--&gt;&gt;P: mostra a página
+    end
+    loop a cada 5 minutos
+        N-&gt;&gt;API: GET relatos
+    end
+</pre></div>
+    </section>
+    <section>
+      <h2>5.2 Enviar um relato</h2>
+      <div class="cartao"><pre class="mermaid">
+sequenceDiagram
+    autonumber
+    actor P as Morador
+    participant N as Navegador
+    participant R as POST /api/relatos
+    participant D as lib/dados.ts
+    participant S as Supabase
+
+    P-&gt;&gt;N: escolhe &quot;Rua alagada&quot; e, se quiser, a rua
+    N-&gt;&gt;R: tipo, bairro, município, ponto, lat, lon
+    R-&gt;&gt;R: valida tipo, bairro e se o ponto está dentro da ilha
+    R-&gt;&gt;R: arredonda lat/lon para 3 casas (~100 m)
+    R-&gt;&gt;D: conta envios do hash do IP nos últimos 10 min
+    D-&gt;&gt;S: HEAD relatos?origem=eq.hash
+    alt 5 ou mais
+        R--&gt;&gt;N: 429 &quot;Muitos relatos em pouco tempo&quot;
+    else dentro do limite
+        D-&gt;&gt;S: INSERT relato
+        D-&gt;&gt;S: DELETE relatos com mais de 24 h
+        R--&gt;&gt;N: 201 relato criado
+        N-&gt;&gt;R: GET relatos (atualiza a lista)
+    end
+    Note over N: o relato entra no cálculo de risco do bairro por 3 h
+</pre></div>
+    </section>
+    <section>
+      <h2>5.3 Confirmar ou contestar um relato</h2>
+      <div class="cartao"><pre class="mermaid">
+sequenceDiagram
+    autonumber
+    actor V as Vizinho
+    participant N as Navegador
+    participant R as POST /api/relatos/id/avaliacao
+    participant D as lib/dados.ts
+    participant S as Supabase
+
+    V-&gt;&gt;N: &quot;Também vejo&quot; ou &quot;Não está assim&quot;
+    N-&gt;&gt;R: voto (confirma ou contesta)
+    R-&gt;&gt;D: conta votos do hash do IP nos últimos 10 min
+    alt 30 ou mais
+        R--&gt;&gt;N: 429
+    else dentro do limite
+        D-&gt;&gt;S: origem do relato
+        alt relato não existe (expirou)
+            R--&gt;&gt;N: 404
+        else é o próprio autor
+            R--&gt;&gt;N: 403 &quot;Você não pode avaliar o próprio relato&quot;
+        else outro morador
+            D-&gt;&gt;S: UPSERT avaliacoes_relatos (um voto por pessoa)
+            D-&gt;&gt;S: relato com a contagem de votos
+            R--&gt;&gt;N: 200 relato com confirmações, contestações e situação
+        end
+    end
+    Note over N: confirmado pesa mais no risco · contestado some da página e do painel
+</pre></div>
+    </section>
+    <section>
+      <h2>5.4 Inscrição e disparo de alertas no WhatsApp</h2>
+      <div class="cartao"><pre class="mermaid">
+sequenceDiagram
+    autonumber
+    actor P as Morador
+    participant N as Navegador
+    participant I as /api/alertas/inscricao
+    participant C as Agendador
+    participant A as /api/alertas/disparar
+    participant S as Supabase
+    participant OM as Open-Meteo
+    participant W as WhatsApp Cloud API
+
+    P-&gt;&gt;N: informa celular e marca a autorização
+    N-&gt;&gt;I: POST telefone, bairro, consentimento, lat/lon
+    I-&gt;&gt;I: arredonda o ponto para 2 casas (~1 km)
+    I-&gt;&gt;S: UPSERT inscricoes_alertas
+    I--&gt;&gt;N: 201
+
+    C-&gt;&gt;A: GET com Authorization: Bearer CRON_SECRET
+    A-&gt;&gt;S: inscrições + relatos das últimas 24 h
+    A-&gt;&gt;A: agrupa inscrições por célula de ~2 km
+    A-&gt;&gt;OM: chuva de todos os pontos numa consulta só
+    A-&gt;&gt;OM: altitude dos pontos e maré da baía
+    loop cada ponto
+        A-&gt;&gt;A: sizígia com a chuva daquele ponto
+        loop cada inscrito do ponto
+            A-&gt;&gt;A: risco do bairro (chuva local, maré, altitude, histórico, relatos)
+            opt risco Alto ou alerta de sizígia
+                A-&gt;&gt;W: envia a mensagem
+                W--&gt;&gt;P: &quot;Risco ALTO de alagamento em ...&quot;
+            end
+        end
+    end
+    A-&gt;&gt;S: UPDATE ultimo_alerta dos que receberam
+    A--&gt;&gt;C: resumo (sem telefones)
+
+    P-&gt;&gt;N: &quot;Sair da lista&quot;
+    N-&gt;&gt;I: DELETE telefone
+    I-&gt;&gt;S: DELETE inscrição
+</pre></div>
+    </section>
+    <section>
+      <h2>6.1 Risco de alagamento</h2>
+      <div class="cartao"><pre class="mermaid">
+flowchart TD
+    A[Chuva hora a hora&lt;br/&gt;Open-Meteo] --&gt; C1[Chuva da última hora × 2]
+    A --&gt; C2[Acumulado das últimas 6 h]
+    A --&gt; C3[Prevista nas próximas 3 h × 1,5]
+    B[Nível do mar&lt;br/&gt;Open-Meteo Marine] --&gt; M[Maior maré nas próximas 3 h&lt;br/&gt;acima do nível médio × 4]
+    C1 &amp; C2 &amp; C3 --&gt; CH[Componente chuva]
+    CH --&gt; Q{Chuva &lt; 1?}
+    M --&gt; Q
+    Q -- sim --&gt; B1[base = chuva + maré × 0,25&lt;br/&gt;maré sozinha pesa pouco]
+    Q -- não --&gt; B2[base = chuva + maré]
+    B1 &amp; B2 --&gt; P[pontuação = base × fator local]
+    F[Fator local] --&gt; P
+    ALT[Altitude: menos de 5 m +0,5&lt;br/&gt;menos de 10 m +0,25 · mais de 25 m −0,2] --&gt; F
+    HIST[Bairro com histórico de alagamento +0,25] --&gt; F
+    REL[Relatos no bairro nas últimas 3 h&lt;br/&gt;confirmado +0,25 · sem confirmação +0,125&lt;br/&gt;até +0,5 · contestados não contam] --&gt; F
+    P --&gt; N{pontuação}
+    N -- até 7 --&gt; Baixo
+    N -- de 7 a 15 --&gt; Moderado
+    N -- acima de 15 --&gt; Alto
+</pre></div>
+    </section>
+    <section>
+      <h2>7. Banco de dados</h2>
+      <div class="cartao"><pre class="mermaid">
+erDiagram
+    RELATOS {
+        uuid id PK &quot;gen_random_uuid()&quot;
+        timestamptz criado_em &quot;default now()&quot;
+        text tipo &quot;alagamento | rua_intransitavel | agua_baixou&quot;
+        text bairro &quot;1 a 60 caracteres&quot;
+        text municipio &quot;até 60&quot;
+        text ponto &quot;rua ou referência, opcional, até 80&quot;
+        numeric latitude &quot;3 casas, entre -2.85 e -2.35&quot;
+        numeric longitude &quot;3 casas, entre -44.45 e -43.95&quot;
+        text origem &quot;hash SHA-256 do IP, nunca exibido&quot;
+    }
+    AVALIACOES_RELATOS {
+        uuid relato_id PK,FK &quot;apagada junto com o relato&quot;
+        text origem PK &quot;hash do IP de quem votou&quot;
+        smallint voto &quot;+1 confirma · -1 contesta&quot;
+        timestamptz criado_em
+    }
+    INSCRICOES_ALERTAS {
+        text telefone PK &quot;55 + DDD + número&quot;
+        text bairro &quot;1 a 60 caracteres&quot;
+        timestamptz criado_em
+        timestamptz ultimo_alerta &quot;controle de 6 h&quot;
+        numeric latitude &quot;2 casas (~1 km), opcional&quot;
+        numeric longitude &quot;2 casas (~1 km), opcional&quot;
+    }
+    RELATOS ||--o{ AVALIACOES_RELATOS : &quot;recebe votos&quot;
+</pre></div>
+    </section>
+    <section>
+      <h2>Árvore de componentes</h2>
+      <div class="cartao"><pre class="mermaid">
+flowchart TD
+    L[layout.tsx] --&gt; SW[pwa/RegistrarServiceWorker]
+    L --&gt; P[page.tsx]
+    L --&gt; PAR[parceiros/page.tsx]
+    L --&gt; LEG[privacidade · termos]
+    P --&gt; C[layout/Cabecalho]
+    P --&gt; AB[inicio/Abertura]
+    P --&gt; PV[para-voce/ParaVoce]
+    P --&gt; PP[pesca/ParaPescadores]
+    P --&gt; R[layout/Rodape]
+    PV --&gt; SA[SecaoAgora] --&gt; PD[PrevisaoDias]
+    PV --&gt; SB[SecaoBairro]
+    SB --&gt; AW[AlertasWhatsApp]
+    SB --&gt; RM[RelatosMoradores]
+    PV --&gt; SP[SecaoPraias]
+    PV --&gt; SPR[SecaoPrevisao]
+    SPR --&gt; G[graficos/Grafico]
+    SPR --&gt; MT[graficos/MapaTermico]
+    PV --&gt; GA[inicio/Galeria]
+    PP --&gt; TM[pesca/TabuaMares]
+    PAR --&gt; CS[layout/CabecalhoSimples]
+    PAR --&gt; PNL[parceiros/PainelParceiros] --&gt; MR[parceiros/MapaRelatos]
+    LEG --&gt; PT[layout/PaginaTexto] --&gt; CS
+</pre></div>
+    </section>
+  </main>
+  <footer>Texto completo em docs/DOCUMENTACAO.md. © 2026 Tempo Ilha. Todos os direitos reservados. Desenvolvido por @juliocesarcosta-dev.</footer>
+  <script type="module">
+    import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+    mermaid.initialize({
+      startOnLoad: true, securityLevel: "strict", theme: "base",
+      themeVariables: {
+        primaryColor: "#dfe6f5", primaryBorderColor: "#1c3f94", primaryTextColor: "#1b2130",
+        lineColor: "#5b6272", secondaryColor: "#f6e7c4", tertiaryColor: "#f7f3ea",
+        fontFamily: "system-ui, sans-serif", fontSize: "14px"
+      }
+    });
+  </script>
+</body>
+</html>

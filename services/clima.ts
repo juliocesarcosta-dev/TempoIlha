@@ -1,7 +1,9 @@
+import { HistoricoClimatico, InformacoesClimaticas } from '@/interfaces/informacoesClimaticas';
 
-export async function getHistoricoClimatico(latitude: number, longitude: number): Promise<any> {
+
+export async function getHistoricoClimatico(latitude: number, longitude: number): Promise<HistoricoClimatico> {
     if (!latitude || !longitude) return {};
-    const URL = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&hourly=temperature_2m,relative_humidity_2m,rain,apparent_temperature,precipitation_probability,wind_speed_10m,uv_index&timezone=GMT`;
+    const URL = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&hourly=temperature_2m,relative_humidity_2m,rain,apparent_temperature,precipitation_probability,wind_speed_10m,uv_index&past_days=1&forecast_days=4&timezone=GMT`;
     try {
         const resposta = await fetch(URL);
         if (!resposta.ok) throw new Error("Falha ao buscar histórico dos dados climáticos");
@@ -42,9 +44,9 @@ export async function getMediaHistoricaTemperaturaEChuva(latitude: number, longi
 
         const temperaturas: number[] = [];
         const chuvasTotais: number[] = [];
-        validos.forEach((dados: any) => {
-            const temperaturasDoAno = (dados.daily?.temperature_2m_mean || []).filter((v: number) => v !== null);
-            const chuvasDoAno = (dados.daily?.rain_sum || []).filter((v: number) => v !== null);
+        validos.forEach((dados: { daily?: { temperature_2m_mean?: (number | null)[]; rain_sum?: (number | null)[] } }) => {
+            const temperaturasDoAno = (dados.daily?.temperature_2m_mean || []).filter((v): v is number => v !== null);
+            const chuvasDoAno = (dados.daily?.rain_sum || []).filter((v): v is number => v !== null);
             if (temperaturasDoAno.length) temperaturas.push(temperaturasDoAno.reduce((a: number, b: number) => a + b, 0) / temperaturasDoAno.length);
             if (chuvasDoAno.length) chuvasTotais.push(chuvasDoAno.reduce((a: number, b: number) => a + b, 0));
         });
@@ -81,5 +83,26 @@ export async function getInformacoesClimaticasAtuais(latitude: number, longitude
     } catch (erro) {
         console.log(erro);
         return {};
+    }
+}
+export interface PrevisaoDiaria {
+    time: string[];
+    temperature_2m_max: number[];
+    temperature_2m_min: number[];
+    precipitation_sum: number[];
+    precipitation_probability_max: number[];
+}
+
+/** Previsão dos próximos 7 dias (dias no horário local da ilha). */
+export async function getPrevisaoDiaria(latitude: number, longitude: number): Promise<PrevisaoDiaria | null> {
+    if (!latitude || !longitude) return null;
+    const URL = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max&timezone=America%2FFortaleza&forecast_days=7`;
+    try {
+        const resposta = await fetch(URL);
+        if (!resposta.ok) throw new Error("Falha ao buscar previsão diária");
+        return (await resposta.json()).daily ?? null;
+    } catch (erro) {
+        console.log(erro);
+        return null;
     }
 }

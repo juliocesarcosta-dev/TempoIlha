@@ -1,6 +1,103 @@
 @import "tailwindcss";
 
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+/*
+ * Identidade visual do Tempo Ilha
+ * Inspirada nos azulejos portugueses do Centro Histórico de São Luís: azul-cobalto sobre branco.
+ * Uma cor só, em tons. A gravidade de um aviso aparece pela intensidade do azul, não por cores de semáforo.
+ */
+@theme {
+  --color-cal: #f7f3ea;        /* parede caiada: fundo principal */
+  --color-cal-2: #eee7d8;      /* cal envelhecida: superfícies secundárias */
+  --color-linha: #ddd3bf;      /* rejunte: bordas finas */
+  --color-anil: #1c3f94;       /* azul-cobalto do azulejo: cor principal */
+  --color-anil-escuro: #11285c;
+  --color-anil-claro: #dfe6f5;
+  --color-anil-medio: #5a76bf; /* azulejo desbotado: tons intermediários de mapas e gráficos */
+  --color-tinta: #1b2130;      /* texto */
+  --color-tinta-suave: #5b6272;
+
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-instrument), system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-cal);
+  color: var(--color-tinta);
+  font-family: var(--font-sans);
+  font-feature-settings: "tnum" 0;
+}
+
+/* Números de dados sempre com largura fixa: evita "pulos" ao atualizar */
+.numero {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Barra de rolagem discreta para faixas horizontais (mapa térmico, praias) */
+.rolagem-fina {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-linha) transparent;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-anil-medio);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+/* Páginas de texto (privacidade, termos) */
+.texto-legal h2 {
+  margin-top: 2.5rem;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  color: var(--color-anil-escuro);
+}
+.texto-legal p,
+.texto-legal ul {
+  margin-top: 0.85rem;
+  line-height: 1.7;
+}
+.texto-legal ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+}
+.texto-legal li + li {
+  margin-top: 0.35rem;
+}
+.texto-legal a {
+  color: var(--color-anil);
+  font-weight: 600;
+  text-decoration: underline;
+}
+.texto-legal table {
+  margin-top: 1rem;
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+.texto-legal th,
+.texto-legal td {
+  border-bottom: 1px solid var(--color-linha);
+  padding: 0.5rem 0.75rem 0.5rem 0;
+  text-align: left;
+  vertical-align: top;
+}
+/* No celular, cada linha da tabela vira um bloco com o nome da coluna antes do valor */
+@media (max-width: 639px) {
+  .texto-legal thead { display: none; }
+  .texto-legal tr { display: block; padding: 0.75rem 0; border-bottom: 1px solid var(--color-linha); }
+  .texto-legal td { display: block; border: 0; padding: 0.2rem 0; }
+  .texto-legal td::before {
+    content: attr(data-rotulo);
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-tinta-suave);
+  }
 }

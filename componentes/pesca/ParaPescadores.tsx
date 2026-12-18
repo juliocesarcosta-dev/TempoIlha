@@ -1,0 +1,122 @@
+import Image from 'next/image';
+import { DadosDoLocal } from "@/hooks/useDadosDoLocal";
+import { Analises } from "@/hooks/useAnalises";
+import TabuaMares from "@/componentes/pesca/TabuaMares";
+import { Cartao, Rotulo, Secao, Selo, tomDoNivel, Valor } from "@/componentes/base/ui";
+import { FOTOS } from "@/lib/fotos";
+import { estadoDaMare } from "@/utils/analises";
+import { calibracaoAtiva } from "@/utils/calibracaoMare";
+import { CALIBRACAO_MARE } from "@/services/mar";
+import { faseDaLua } from "@/utils/lua";
+import { FUSO_ILHA, indiceHorarioAtual } from "@/utils/utilidades";
+
+function formatarDia(data: Date) {
+    return data.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: FUSO_ILHA });
+}
+
+/** Aba "Pesca e marés": condição para sair, tábua de marés, lua, travessias e defeso. */
+export default function ParaPescadores({ dados, analises }: { dados: DadosDoLocal; analises: Analises }) {
+    const { carregando, municipio, bairro, mar: historicoMaritimo } = dados;
+    const { condicaoPesca, riscoAlagamento } = analises;
+    const velocidadeVento = dados.climaAtual["Velocidade do vento"];
+    const lua = faseDaLua();
+    const mes = new Date().getMonth() + 1;
+    // A "andada" do caranguejo-uçá costuma ocorrer de janeiro a abril, perto das luas cheia e nova
+    const periodoAndada = mes >= 1 && mes <= 4;
+    const iMar = indiceHorarioAtual(historicoMaritimo.hourly?.time || []);
+    const ondas = (historicoMaritimo.hourly?.wave_height || []).slice(iMar, iMar + 24).filter((v): v is number => v !== null);
+    const mare = estadoDaMare(historicoMaritimo.hourly?.time, historicoMaritimo.hourly?.sea_level_height_msl);
+    const foto = FOTOS.palacioPorDoSol;
+
+    return (
+        <>
+            {/* ABERTURA DA PESCA */}
+            <section className="mx-auto max-w-6xl px-5 pt-8 md:px-8 md:pt-12">
+                <div className="grid overflow-hidden rounded-3xl bg-anil-escuro text-cal md:grid-cols-[1fr_1.1fr]">
+                    <div className="flex flex-col justify-end p-6 md:p-10">
+                        <p className="text-sm text-cal/80">Pesca e marés · {carregando ? "localizando…" : (bairro || municipio || "Ilha do Maranhão")}</p>
+                        <h1 className="mt-2 font-display text-4xl md:text-5xl lg:text-6xl">{condicaoPesca.nivel}</h1>
+                        <p className="mt-3 max-w-xl text-cal/85">{condicaoPesca.mensagem}</p>
+                    </div>
+                    <figure className="flex flex-col">
+                        <div className="relative aspect-[4/3] md:aspect-auto md:min-h-[340px] md:flex-1">
+                            <Image src={foto.src} alt={foto.alt} fill priority sizes="(min-width: 768px) 55vw, 100vw" className="object-cover" />
+                        </div>
+                        <figcaption className="bg-anil-escuro px-6 py-2 text-[11px] text-cal/70 md:px-4">{foto.legenda}. Foto: {foto.autor}, {foto.licenca}.</figcaption>
+                    </figure>
+                </div>
+
+                <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+                    <Cartao className="p-4!">
+                        <Rotulo>Vento agora</Rotulo>
+                        <div className="mt-3"><Valor valor={velocidadeVento} unidade="km/h" /></div>
+                    </Cartao>
+                    <Cartao className="p-4!">
+                        <Rotulo>Ondas, máx. 24 h</Rotulo>
+                        <div className="mt-3"><Valor valor={ondas.length ? Math.max(...ondas).toFixed(1) : null} unidade="m" /></div>
+                    </Cartao>
+                    <Cartao className="p-4!">
+                        <Rotulo>Maré agora</Rotulo>
+                        <div className="mt-3"><Valor valor={mare.atual === null ? null : `${mare.atual > 0 ? "+" : ""}${mare.atual.toFixed(1)}`} unidade="m" /></div>
+                        <p className="mt-1.5 text-xs text-tinta-suave">{mare.estado ?? ""}</p>
+                    </Cartao>
+                    <Cartao className="p-4!">
+                        <Rotulo>Lua</Rotulo>
+                        <p className="mt-3 font-display text-2xl leading-none text-anil-escuro">{lua.nome}</p>
+                        <p className="numero mt-1.5 text-xs text-tinta-suave">{Math.round(lua.iluminacao * 100)}% iluminada</p>
+                    </Cartao>
+                </div>
+                <p className="mt-3 text-sm text-tinta-suave">
+                    Risco de alagamento em terra: <Selo tom={tomDoNivel(riscoAlagamento.nivel)}>{riscoAlagamento.nivel}</Selo>
+                </p>
+            </section>
+
+            {/* TÁBUA */}
+            <Secao sobretitulo="Tábua de marés" titulo="Preamar e baixa-mar, próximos 3 dias">
+                <Cartao><TabuaMares dadosMar={historicoMaritimo} /></Cartao>
+                <p className="mt-3 max-w-3xl text-sm text-tinta-suave">
+                    {calibracaoAtiva(CALIBRACAO_MARE)
+                        ? <>Modelo calibrado com a {CALIBRACAO_MARE.referencia} ({CALIBRACAO_MARE.pares} preamares e baixa-mares; erro médio de {CALIBRACAO_MARE.erroMedioMinutos} min e {CALIBRACAO_MARE.erroMedioAlturaM} m). Alturas em relação ao nível médio do mar.</>
+                        : <>Horários e alturas vêm de um modelo oceânico, ainda sem calibração com a tábua oficial: a amplitude dentro da baía é maior. Para navegar, use a <a href="https://www.marinha.mil.br/chm/tabuas-de-mare" target="_blank" rel="noopener noreferrer" className="font-semibold text-anil underline">tábua da Marinha</a>.</>}
+                </p>
+            </Secao>
+
+            {/* SABER DO MAR */}
+            <Secao sobretitulo="Saber do mar" titulo="Lua, travessias e defeso" className="bg-white/50 border-y border-linha">
+                <div className="grid gap-4 md:grid-cols-3">
+                    <Cartao destaque={lua.sizigia ? "atencao" : "anil"}>
+                        <p className="font-semibold text-anil-escuro">{lua.sizigia ? "Maré de sizígia (maré grande)" : "Maré de quadratura (maré morta)"}</p>
+                        <p className="mt-2 text-sm leading-relaxed">
+                            {lua.sizigia
+                                ? "Lua nova ou cheia: preamar mais alta e baixa-mar mais baixa. Correntes mais fortes na baía. Bom para despesca de curral e coleta no mangue na baixa-mar."
+                                : "Quarto crescente ou minguante: menos diferença entre preamar e baixa-mar e correntes mais fracas."}
+                        </p>
+                        <p className="mt-3 text-xs text-tinta-suave">Lua cheia {formatarDia(lua.proximaCheia)} · Lua nova {formatarDia(lua.proximaNova)}</p>
+                    </Cartao>
+                    <Cartao>
+                        <p className="font-semibold text-anil-escuro">Travessias na baía</p>
+                        <p className="mt-2 text-sm leading-relaxed">
+                            Ferry-boat e lanchas para Alcântara e Cujupe dependem da maré. Use a tábua como referência e confirme os horários com a operadora.
+                            Com vento forte ou maré grande, a travessia fica mais agitada.
+                        </p>
+                    </Cartao>
+                    <Cartao destaque={periodoAndada && lua.sizigia ? "atencao" : undefined}>
+                        <p className="font-semibold text-anil-escuro">Andada do caranguejo-uçá</p>
+                        <p className="mt-2 text-sm leading-relaxed">
+                            {periodoAndada
+                                ? lua.sizigia
+                                    ? "Época de andada e perto de lua cheia ou nova: é provável que a captura esteja proibida nestes dias."
+                                    : "Época de andada (janeiro a abril). A captura costuma ser proibida perto das luas cheia e nova."
+                                : "Fora da época habitual de andada, que vai de janeiro a abril."}
+                        </p>
+                        <p className="mt-3 text-xs text-tinta-suave">As datas exatas saem todo ano em portaria federal. Confirme com o IBAMA ou a colônia de pescadores.</p>
+                    </Cartao>
+                </div>
+                <p className="mt-6 max-w-3xl text-sm text-tinta-suave">
+                    Os limites usados aqui são estimativas baseadas em vento, ondas e modelo de marés. Confira sempre as condições reais antes de sair.
+                    Avisos oficiais de mau tempo: Capitania dos Portos do Maranhão.
+                </p>
+            </Secao>
+        </>
+    );
+}
