@@ -15,3 +15,4 @@ create index if not exists avaliacoes_relatos_origem_idx on public.avaliacoes_re
 
 alter table public.avaliacoes_relatos enable row level security;
 revoke all on public.avaliacoes_relatos from anon, authenticated;
+grant select, insert, update, delete on public.avaliacoes_relatos to service_role;

@@ -54,7 +54,7 @@ const paraRelato = (l: LinhaRelato): Relato => comVotos({
 function dicaDoErro(erro: { message: string; code?: string } | null) {
     if (!erro) return '';
     if (erro.code === '42501' || /permission denied|row-level security/i.test(erro.message))
-        return ' → o banco recusou a chave. SUPABASE_SERVICE_ROLE_KEY precisa ser a chave secreta (sb_secret_... ou service_role), não a anon/publishable.';
+        return ' → o banco recusou o acesso. Rode supabase/migrations/20261218200000_permissoes_do_servidor.sql no SQL Editor e confira se SUPABASE_SERVICE_ROLE_KEY é a chave secreta (sb_secret_... ou service_role), não a anon/publishable.';
     if (erro.code === '42P01' || erro.code === 'PGRST205' || /does not exist|Could not find the table/i.test(erro.message))
         return ' → a tabela não existe. Rode as migrações de supabase/migrations/ no SQL Editor, em ordem.';
     if (/Invalid API key|JWT/i.test(erro.message))

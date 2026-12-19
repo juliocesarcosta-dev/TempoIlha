@@ -26,3 +26,6 @@ alter table public.relatos enable row level security;
 
 -- Sem políticas = anon e authenticated não leem nem escrevem nada.
 revoke all on public.relatos from anon, authenticated;
+-- O servidor (chave secreta) ignora o RLS, mas precisa da permissão da tabela.
+grant usage on schema public to service_role;
+grant select, insert, update, delete on public.relatos to service_role;

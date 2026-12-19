@@ -85,7 +85,7 @@ Projeto pessoal com foco em utilidade pública local, análise de dados e design
 ## Banco de dados (Supabase)
 
 1. Crie um projeto em [supabase.com](https://supabase.com).
-2. No **SQL Editor**, rode as migrações de `supabase/migrations/` em ordem: `20261218000000_tempo_ilha.sql` (relatos), `20261218120000_moderacao_dos_relatos.sql` (votos nos relatos) e `20261218180000_remove_alertas_whatsapp.sql` (apaga a antiga tabela de inscrições de alerta, se existir).
+2. No **SQL Editor**, rode as migrações de `supabase/migrations/` em ordem: `20261218000000_tempo_ilha.sql` (relatos), `20261218120000_moderacao_dos_relatos.sql` (votos nos relatos) `20261218180000_remove_alertas_whatsapp.sql` (apaga a antiga tabela de inscrições de alerta, se existir) e `20261218200000_permissoes_do_servidor.sql` (dá ao servidor a permissão das tabelas; sem ela aparece "permission denied for table relatos").
 3. Em **Project Settings > API**, copie a URL e a chave `service_role` para o `.env.local`:
 
 ```bash

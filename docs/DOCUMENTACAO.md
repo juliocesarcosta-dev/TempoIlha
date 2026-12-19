@@ -351,11 +351,12 @@ Cada pessoa (hash do IP) tem um voto por relato; votar de novo troca o voto. O a
 
 ## 7. Banco de dados
 
-O banco é o Supabase (Postgres). O esquema está em três migrações, rodadas em ordem:
+O banco é o Supabase (Postgres). O esquema está em quatro migrações, rodadas em ordem:
 
 1. [20261218000000_tempo_ilha.sql](../supabase/migrations/20261218000000_tempo_ilha.sql): relatos.
 2. [20261218120000_moderacao_dos_relatos.sql](../supabase/migrations/20261218120000_moderacao_dos_relatos.sql): votos nos relatos.
 3. [20261218180000_remove_alertas_whatsapp.sql](../supabase/migrations/20261218180000_remove_alertas_whatsapp.sql): apaga a tabela de inscrições de alerta de bancos criados por versões anteriores. Em banco novo não faz nada.
+4. [20261218200000_permissoes_do_servidor.sql](../supabase/migrations/20261218200000_permissoes_do_servidor.sql): dá ao `service_role` a permissão das duas tabelas. Projetos novos do Supabase não concedem isso sozinhos, e sem ela o servidor recebe "permission denied for table relatos" mesmo com a chave secreta.
 
 ```mermaid
 erDiagram
@@ -383,7 +384,7 @@ Os votos dependem do relato (`on delete cascade`): quando o relato expira, os vo
 
 **Regras de acesso:**
 - RLS (Row Level Security) está ligado nas duas tabelas, **sem nenhuma política**. Os papéis `anon` e `authenticated` não têm permissão de leitura nem de escrita.
-- Só o servidor acessa, com a chave `service_role`, depois de validar cada pedido nas rotas `/api`.
+- Só o servidor acessa, com a chave `service_role`, depois de validar cada pedido nas rotas `/api`. O `service_role` ignora o RLS, mas precisa de `GRANT` nas tabelas, que as migrações concedem.
 - Relatos com mais de 24 h são apagados a cada novo envio.
 
 Sem `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY`, em desenvolvimento, `lib/dados.ts` grava em arquivos JSON na pasta `data/` (fora do git). Assim dá para rodar o projeto sem conta no Supabase.
@@ -624,7 +625,7 @@ Abra http://localhost:3000. Sem nenhuma variável preenchida, o app funciona: os
 ### Supabase
 
 1. Crie o projeto em supabase.com.
-2. Rode as três migrações de `supabase/migrations/`, em ordem, no SQL Editor (ou `supabase db push`).
+2. Rode as quatro migrações de `supabase/migrations/`, em ordem, no SQL Editor (ou `supabase db push`).
 3. Copie a URL e a chave `service_role` (Project Settings > API) para as variáveis.
 
 ### Deploy (exemplo: Vercel)
