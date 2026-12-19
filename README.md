@@ -17,7 +17,7 @@ A aplicação vai além da previsão tradicional ao cruzar informações como ac
   - **Risco de alagamento por bairro**, cruzando chuva (última hora, 6 h e próximas 3 h), **maré real** (nível do mar), **altitude do terreno** do seu ponto, histórico do bairro e relatos dos moradores, com a explicação de cada fator.
   - **Alerta de maré de sizígia**: avisa quando chuva forte está prevista perto da preamar em lua nova/cheia, o cenário típico de alagamento na ilha.
   - **Relatos dos moradores** ("rua alagada", "intransitável", "água baixou"), com lista de trechos a evitar e **moderação pelos vizinhos** ("Também vejo" / "Não está assim"): relatos confirmados pesam mais no risco, e os contestados saem da página.
-  - **Alertas no WhatsApp**: botão para compartilhar a situação e inscrição para receber alertas do bairro.
+  - **Compartilhar no WhatsApp**: botão que abre o WhatsApp com a situação do bairro pronta para enviar à família (nada é guardado), e o caminho para os alertas oficiais da Defesa Civil (SMS 40199).
   - Alerta de calor (sensação térmica), qualidade do ar e previsão de 7 dias.
   - Métricas climáticas atuais: temperatura, sensação térmica, umidade, velocidade do vento, precipitação e chuva.
   - Alertas do Índice UV com recomendações de exposição solar.
@@ -48,12 +48,11 @@ A aplicação vai além da previsão tradicional ao cruzar informações como ac
 - **Recharts** (visualização gráfica de dados)
 - **Leaflet** + OpenStreetMap (mapa do painel de parceiros)
 - **Vitest** (testes automatizados) e **tsx** (scripts de calibração e validação)
-- **Supabase** (Postgres) para relatos de moradores e inscrições de alerta
+- **Supabase** (Postgres) para relatos de moradores e votos de moderação
 - APIs e Serviços:
   - **Open-Meteo API** (dados meteorológicos e marítimos em tempo real e históricos)
   - **Open-Meteo Marine** (nível do mar/maré e ondas), **Elevation** (altitude) e **Air Quality** (qualidade do ar)
   - **BigDataCloud API** e **Nominatim/OpenStreetMap** (geocodificação reversa para município e bairro)
-  - **WhatsApp Cloud API** (opcional, para os alertas)
 
 ## Estrutura do Cálculo de Riscos
 
@@ -80,14 +79,13 @@ Projeto pessoal com foco em utilidade pública local, análise de dados e design
 
 - A localização do usuário **não** é guardada.
 - **Relatos**: bairro, referência opcional e coordenada arredondada (~100 m), apagados após 24 h. Sem nome ou telefone; do IP fica só um hash, usado para limitar envios (5 a cada 10 min) e votos (30 a cada 10 min).
-- **Inscrições de alerta**: celular + bairro + ponto aproximado (~1 km), com consentimento explícito. "Sair da lista" apaga o número.
 - Detalhes na página `/privacidade`.
 - Os dados ficam no **Supabase**, com RLS ligado e nenhuma política pública: o navegador nunca acessa as tabelas, só as rotas `/api` do servidor (chave `service_role`), depois de validar cada pedido.
 
 ## Banco de dados (Supabase)
 
 1. Crie um projeto em [supabase.com](https://supabase.com).
-2. No **SQL Editor**, rode as migrações de `supabase/migrations/` em ordem: `20261218000000_tempo_ilha.sql` (relatos e inscrições) e `20261218120000_moderacao_e_alertas_por_bairro.sql` (votos nos relatos e ponto aproximado das inscrições).
+2. No **SQL Editor**, rode as migrações de `supabase/migrations/` em ordem: `20261218000000_tempo_ilha.sql` (relatos), `20261218120000_moderacao_dos_relatos.sql` (votos nos relatos) e `20261218180000_remove_alertas_whatsapp.sql` (apaga a antiga tabela de inscrições de alerta, se existir).
 3. Em **Project Settings > API**, copie a URL e a chave `service_role` para o `.env.local`:
 
 ```bash
@@ -98,18 +96,6 @@ ORIGEM_SAL=um-texto-aleatorio-longo
 
 A chave `service_role` dá acesso total ao banco: use só no servidor, nunca com prefixo `NEXT_PUBLIC_`, e não faça commit dela. Sem essas variáveis, em desenvolvimento, o app grava em arquivos JSON na pasta `data/`.
 
-## Alertas por WhatsApp
-
-1. Crie um app na Meta for Developers com o produto WhatsApp e um template com uma variável (`{{1}}`).
-2. Copie `.env.example` para `.env.local` e preencha `CRON_SECRET`, `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_ID` e `WHATSAPP_TEMPLATE`.
-3. Agende a verificação a cada 30–60 min (cron, GitHub Actions, Vercel Cron...):
-
-```bash
-curl -H "Authorization: Bearer $CRON_SECRET" https://SEU_SITE/api/alertas/disparar
-```
-
-Use `?simular=1` para ver as mensagens sem enviar. Sem as variáveis do WhatsApp, o disparo roda sempre em simulação. Cada pessoa recebe no máximo um alerta a cada 6 h. A chuva de cada alerta vem do ponto aproximado (~1 km) de quem se inscreveu, e não do centro da ilha.
-
 ## Estrutura do código
 
 | Pasta | O que tem |
@@ -119,7 +105,7 @@ Use `?simular=1` para ver as mensagens sem enviar. Sem as variáveis do WhatsApp
 | `hooks/` | Estado e dados da página (localização, dados do local, relatos, análises) |
 | `services/` | Chamadas às APIs externas e às rotas internas |
 | `utils/` | Cálculos puros e testados (risco, moderação, maré, validação) |
-| `lib/` | Só servidor: banco, validação de entrada, WhatsApp |
+| `lib/` | Só servidor: banco e validação de entrada |
 | `scripts/` e `dados-referencia/` | Calibração da maré e validação do risco |
 | `testes/` | Testes automatizados (Vitest) |
 

@@ -31,7 +31,6 @@
       <div class="cartao"><pre class="mermaid">
 flowchart LR
     morador([Morador / pescador / banhista])
-    cron([Agendador&lt;br/&gt;cron, Vercel Cron, GitHub Actions])
 
     subgraph TI[Tempo Ilha]
         web[Site Next.js&lt;br/&gt;navegador]
@@ -41,17 +40,12 @@ flowchart LR
     db[(Supabase&lt;br/&gt;Postgres)]
     om[Open-Meteo&lt;br/&gt;clima, mar, ar,&lt;br/&gt;altitude, histórico]
     geo[BigDataCloud +&lt;br/&gt;Nominatim/OSM&lt;br/&gt;município e bairro]
-    wa[WhatsApp&lt;br/&gt;Cloud API]
 
     morador -- usa --&gt; web
     web -- previsão e maré --&gt; om
     web -- endereço --&gt; geo
-    web -- relatos e inscrições --&gt; api
-    cron -- a cada 30–60 min --&gt; api
+    web -- relatos e votos --&gt; api
     api -- lê e grava --&gt; db
-    api -- chuva e maré --&gt; om
-    api -- envia alerta --&gt; wa
-    wa -- mensagem --&gt; morador
 </pre></div>
     </section>
     <section>
@@ -73,24 +67,19 @@ flowchart LR
 
     subgraph SRV[Servidor Next.js]
         direction TB
-        rotas[Rotas /api&lt;br/&gt;relatos · relatos/id/avaliacao&lt;br/&gt;alertas/inscricao · alertas/disparar]
+        rotas[Rotas /api&lt;br/&gt;relatos · relatos/id/avaliacao]
         dados[lib/dados.ts]
-        zap[lib/whatsapp.ts]
         rotas --&gt; dados
-        rotas --&gt; zap
     end
 
     ext[APIs públicas&lt;br/&gt;Open-Meteo, BigDataCloud,&lt;br/&gt;Nominatim, tiles OSM]
     supa[(Supabase)]
     json[(JSON em data/&lt;br/&gt;desenvolvimento e testes)]
-    meta[WhatsApp Cloud API]
 
     svc -- dados públicos --&gt; ext
-    svc -- relatos, votos e inscrições --&gt; rotas
-    rotas -- chuva por ponto e maré --&gt; ext
+    svc -- relatos e votos --&gt; rotas
     dados --&gt; supa
     dados -. sem Supabase .-&gt; json
-    zap --&gt; meta
 </pre></div>
     </section>
     <section>
@@ -111,7 +100,7 @@ sequenceDiagram
     API--&gt;&gt;N: lista de relatos
     alt permissão negada ou sem GPS
         G--&gt;&gt;N: erro
-        N--&gt;&gt;P: &quot;Não conseguimos sua localização&quot; + botão tentar de novo
+        N--&gt;&gt;P: "Não conseguimos sua localização" + botão tentar de novo
     else localização obtida
         G--&gt;&gt;N: latitude e longitude
         par busca em paralelo
@@ -141,14 +130,14 @@ sequenceDiagram
     participant D as lib/dados.ts
     participant S as Supabase
 
-    P-&gt;&gt;N: escolhe &quot;Rua alagada&quot; e, se quiser, a rua
+    P-&gt;&gt;N: escolhe "Rua alagada" e, se quiser, a rua
     N-&gt;&gt;R: tipo, bairro, município, ponto, lat, lon
     R-&gt;&gt;R: valida tipo, bairro e se o ponto está dentro da ilha
     R-&gt;&gt;R: arredonda lat/lon para 3 casas (~100 m)
     R-&gt;&gt;D: conta envios do hash do IP nos últimos 10 min
     D-&gt;&gt;S: HEAD relatos?origem=eq.hash
     alt 5 ou mais
-        R--&gt;&gt;N: 429 &quot;Muitos relatos em pouco tempo&quot;
+        R--&gt;&gt;N: 429 "Muitos relatos em pouco tempo"
     else dentro do limite
         D-&gt;&gt;S: INSERT relato
         D-&gt;&gt;S: DELETE relatos com mais de 24 h
@@ -169,7 +158,7 @@ sequenceDiagram
     participant D as lib/dados.ts
     participant S as Supabase
 
-    V-&gt;&gt;N: &quot;Também vejo&quot; ou &quot;Não está assim&quot;
+    V-&gt;&gt;N: "Também vejo" ou "Não está assim"
     N-&gt;&gt;R: voto (confirma ou contesta)
     R-&gt;&gt;D: conta votos do hash do IP nos últimos 10 min
     alt 30 ou mais
@@ -179,7 +168,7 @@ sequenceDiagram
         alt relato não existe (expirou)
             R--&gt;&gt;N: 404
         else é o próprio autor
-            R--&gt;&gt;N: 403 &quot;Você não pode avaliar o próprio relato&quot;
+            R--&gt;&gt;N: 403 "Você não pode avaliar o próprio relato"
         else outro morador
             D-&gt;&gt;S: UPSERT avaliacoes_relatos (um voto por pessoa)
             D-&gt;&gt;S: relato com a contagem de votos
@@ -187,49 +176,6 @@ sequenceDiagram
         end
     end
     Note over N: confirmado pesa mais no risco · contestado some da página e do painel
-</pre></div>
-    </section>
-    <section>
-      <h2>5.4 Inscrição e disparo de alertas no WhatsApp</h2>
-      <div class="cartao"><pre class="mermaid">
-sequenceDiagram
-    autonumber
-    actor P as Morador
-    participant N as Navegador
-    participant I as /api/alertas/inscricao
-    participant C as Agendador
-    participant A as /api/alertas/disparar
-    participant S as Supabase
-    participant OM as Open-Meteo
-    participant W as WhatsApp Cloud API
-
-    P-&gt;&gt;N: informa celular e marca a autorização
-    N-&gt;&gt;I: POST telefone, bairro, consentimento, lat/lon
-    I-&gt;&gt;I: arredonda o ponto para 2 casas (~1 km)
-    I-&gt;&gt;S: UPSERT inscricoes_alertas
-    I--&gt;&gt;N: 201
-
-    C-&gt;&gt;A: GET com Authorization: Bearer CRON_SECRET
-    A-&gt;&gt;S: inscrições + relatos das últimas 24 h
-    A-&gt;&gt;A: agrupa inscrições por célula de ~2 km
-    A-&gt;&gt;OM: chuva de todos os pontos numa consulta só
-    A-&gt;&gt;OM: altitude dos pontos e maré da baía
-    loop cada ponto
-        A-&gt;&gt;A: sizígia com a chuva daquele ponto
-        loop cada inscrito do ponto
-            A-&gt;&gt;A: risco do bairro (chuva local, maré, altitude, histórico, relatos)
-            opt risco Alto ou alerta de sizígia
-                A-&gt;&gt;W: envia a mensagem
-                W--&gt;&gt;P: &quot;Risco ALTO de alagamento em ...&quot;
-            end
-        end
-    end
-    A-&gt;&gt;S: UPDATE ultimo_alerta dos que receberam
-    A--&gt;&gt;C: resumo (sem telefones)
-
-    P-&gt;&gt;N: &quot;Sair da lista&quot;
-    N-&gt;&gt;I: DELETE telefone
-    I-&gt;&gt;S: DELETE inscrição
 </pre></div>
     </section>
     <section>
@@ -261,31 +207,23 @@ flowchart TD
       <div class="cartao"><pre class="mermaid">
 erDiagram
     RELATOS {
-        uuid id PK &quot;gen_random_uuid()&quot;
-        timestamptz criado_em &quot;default now()&quot;
-        text tipo &quot;alagamento | rua_intransitavel | agua_baixou&quot;
-        text bairro &quot;1 a 60 caracteres&quot;
-        text municipio &quot;até 60&quot;
-        text ponto &quot;rua ou referência, opcional, até 80&quot;
-        numeric latitude &quot;3 casas, entre -2.85 e -2.35&quot;
-        numeric longitude &quot;3 casas, entre -44.45 e -43.95&quot;
-        text origem &quot;hash SHA-256 do IP, nunca exibido&quot;
+        uuid id PK "gen_random_uuid()"
+        timestamptz criado_em "default now()"
+        text tipo "alagamento | rua_intransitavel | agua_baixou"
+        text bairro "1 a 60 caracteres"
+        text municipio "até 60"
+        text ponto "rua ou referência, opcional, até 80"
+        numeric latitude "3 casas, entre -2.85 e -2.35"
+        numeric longitude "3 casas, entre -44.45 e -43.95"
+        text origem "hash SHA-256 do IP, nunca exibido"
     }
     AVALIACOES_RELATOS {
-        uuid relato_id PK,FK &quot;apagada junto com o relato&quot;
-        text origem PK &quot;hash do IP de quem votou&quot;
-        smallint voto &quot;+1 confirma · -1 contesta&quot;
+        uuid relato_id PK,FK "apagada junto com o relato"
+        text origem PK "hash do IP de quem votou"
+        smallint voto "+1 confirma · -1 contesta"
         timestamptz criado_em
     }
-    INSCRICOES_ALERTAS {
-        text telefone PK &quot;55 + DDD + número&quot;
-        text bairro &quot;1 a 60 caracteres&quot;
-        timestamptz criado_em
-        timestamptz ultimo_alerta &quot;controle de 6 h&quot;
-        numeric latitude &quot;2 casas (~1 km), opcional&quot;
-        numeric longitude &quot;2 casas (~1 km), opcional&quot;
-    }
-    RELATOS ||--o{ AVALIACOES_RELATOS : &quot;recebe votos&quot;
+    RELATOS ||--o{ AVALIACOES_RELATOS : "recebe votos"
 </pre></div>
     </section>
     <section>
@@ -303,7 +241,7 @@ flowchart TD
     P --&gt; R[layout/Rodape]
     PV --&gt; SA[SecaoAgora] --&gt; PD[PrevisaoDias]
     PV --&gt; SB[SecaoBairro]
-    SB --&gt; AW[AlertasWhatsApp]
+    SB --&gt; CS[CompartilharSituacao]
     SB --&gt; RM[RelatosMoradores]
     PV --&gt; SP[SecaoPraias]
     PV --&gt; SPR[SecaoPrevisao]

@@ -68,7 +68,7 @@ export default function Abertura({ situacao, motivoFalha, local, temperatura, se
                         )}
                     </div>
                     <p className="mt-3 max-w-md text-xs leading-relaxed text-tinta-suave">
-                        Sua localização não é guardada. Só ficam salvos os relatos que você decidir enviar (24 h, posição aproximada) e o celular de quem pedir avisos no WhatsApp.
+                        Sua localização não é guardada. Só ficam salvos os relatos que você decidir enviar, por 24 h e com a posição aproximada.
                     </p>
                 </div>
 

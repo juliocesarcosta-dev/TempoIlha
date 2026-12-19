@@ -1,4 +1,4 @@
-// Chamadas do navegador para as rotas /api do próprio Tempo Ilha (relatos, moderação e alertas).
+// Chamadas do navegador para as rotas /api do próprio Tempo Ilha (relatos e moderação).
 import { Relato, TipoRelato, VotoRelato } from "@/interfaces/Relatos";
 
 type Resultado<T = object> = ({ ok: true } & T) | { ok: false; erro: string };
@@ -32,12 +32,4 @@ export function enviarRelato(dados: { tipo: TipoRelato; bairro: string; municipi
 /** "Também vejo" (confirma) ou "Não está assim" (contesta). */
 export function avaliarRelato(id: string, voto: VotoRelato) {
     return enviar<{ relato: Relato }>(`/api/relatos/${id}/avaliacao`, 'POST', { voto }, 'Não foi possível registrar.');
-}
-
-export function inscreverAlertas(dados: { telefone: string; bairro: string; consentimento: boolean; latitude?: number; longitude?: number }) {
-    return enviar('/api/alertas/inscricao', 'POST', dados, 'Não foi possível inscrever.');
-}
-
-export function cancelarAlertas(telefone: string) {
-    return enviar('/api/alertas/inscricao', 'DELETE', { telefone }, 'Não foi possível cancelar.');
 }

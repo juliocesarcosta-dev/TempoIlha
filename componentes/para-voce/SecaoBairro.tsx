@@ -1,4 +1,4 @@
-import AlertasWhatsApp from './AlertasWhatsApp';
+import CompartilharSituacao from './CompartilharSituacao';
 import RelatosMoradores from './RelatosMoradores';
 import { Cartao, Rotulo, Secao, tomDoNivel } from '@/componentes/base/ui';
 import { Localizacao } from '@/hooks/useLocalizacao';
@@ -15,7 +15,7 @@ interface SecaoBairroProps {
     vizinhanca: RelatosDaVizinhanca;
 }
 
-/** "Seu bairro": risco de alagamento explicado, avisos no WhatsApp e relatos dos vizinhos. */
+/** "Seu bairro": risco de alagamento explicado, compartilhar a situação e relatos dos vizinhos. */
 export default function SecaoBairro({ localizacao, dados, analises, vizinhanca }: SecaoBairroProps) {
     const { carregando, bairro, municipio, mar } = dados;
     const { riscoAlagamento, alertaSizigia } = analises;
@@ -77,12 +77,7 @@ export default function SecaoBairro({ localizacao, dados, analises, vizinhanca }
                     </p>
                 </Cartao>
 
-                <AlertasWhatsApp
-                    bairro={bairro}
-                    latitude={localizacao.latitude}
-                    longitude={localizacao.longitude}
-                    mensagemCompartilhar={mensagemAlerta(local, riscoAlagamento, alertaSizigia)}
-                />
+                <CompartilharSituacao mensagem={mensagemAlerta(local, riscoAlagamento, alertaSizigia)} />
             </div>
 
             <div className="mt-4">

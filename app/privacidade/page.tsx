@@ -16,7 +16,6 @@ const DADOS: [string, string, string, string][] = [
     ["Relato de alagamento: tipo, bairro, município, referência opcional e local aproximado (~100 m)", "Avisar os vizinhos e calcular o risco do bairro.", "24 horas. Depois é apagado.", "Legítimo interesse e proteção da vida e da segurança física (art. 7º, IX e VII)."],
     ["Confirmação ou contestação de um relato", "Moderação pelos vizinhos: relatos contestados saem da página.", "Apagada junto com o relato (24 horas).", "Legítimo interesse (art. 7º, IX)."],
     ["Código derivado do endereço IP (hash, sem o IP)", "Limitar envios em excesso e impedir que alguém avalie o próprio relato.", "Junto com o relato ou a avaliação (24 horas).", "Legítimo interesse, para segurança do serviço (art. 7º, IX)."],
-    ["Celular, bairro e local aproximado (~1 km) da inscrição de alertas", "Enviar alertas de alagamento pelo WhatsApp com a chuva do seu bairro.", "Até você sair da lista. O número é apagado na hora.", "Consentimento, marcado no formulário (art. 7º, I)."],
     ["Relatos que você avaliou (só neste aparelho)", "Mostrar o botão que você escolheu.", "Até você limpar os dados do navegador. Não sai do aparelho.", "Não é enviado ao Tempo Ilha."],
 ];
 
@@ -49,17 +48,17 @@ export default function Privacidade() {
                 </tbody>
             </table>
             <p>
-                Não pedimos nome, e-mail nem documento. Não usamos cookies de rastreamento, anúncios ou ferramentas de análise de audiência.
+                Não pedimos nome, telefone, e-mail nem documento. Não usamos cookies de rastreamento, anúncios ou ferramentas de análise de audiência.
                 Não escreva dados pessoais (seus ou de outras pessoas) no campo de referência do relato.
             </p>
 
             <h2>Com quem os dados são compartilhados</h2>
             <ul>
                 <li><strong>Open-Meteo, BigDataCloud e OpenStreetMap (Nominatim)</strong>: recebem as coordenadas do seu aparelho, direto do seu navegador, para devolver clima, maré, município e bairro. Cada serviço tem sua própria política.</li>
-                <li><strong>Supabase</strong>: banco de dados onde ficam os relatos e as inscrições, como operador. Os servidores podem ficar fora do Brasil (transferência internacional com as garantias do art. 33).</li>
-                <li><strong>Meta (WhatsApp Cloud API)</strong>: recebe seu número e o texto do alerta só no momento do envio.</li>
+                <li><strong>Supabase</strong>: banco de dados onde ficam os relatos e os votos, como operador. Os servidores podem ficar fora do Brasil (transferência internacional com as garantias do art. 33).</li>
                 <li><strong>Hospedagem do site</strong>: registra acessos técnicos (como IP e horário) para manter o site no ar.</li>
-                <li><strong>Público e parceiros</strong>: os relatos, sem nenhum dado pessoal, aparecem no site, no <Link href="/parceiros">painel de parceiros</Link> e na rota pública <code>/api/relatos</code>. Telefones nunca são mostrados nem compartilhados.</li>
+                <li><strong>Público e parceiros</strong>: os relatos, sem nenhum dado pessoal, aparecem no site, no <Link href="/parceiros">painel de parceiros</Link> e na rota pública <code>/api/relatos</code>.</li>
+                <li><strong>WhatsApp</strong>: o botão &ldquo;Enviar a situação no WhatsApp&rdquo; só abre o seu aplicativo com um texto pronto. O Tempo Ilha não envia nem recebe nada por ele.</li>
             </ul>
 
             <h2>Seus direitos</h2>
@@ -68,7 +67,6 @@ export default function Privacidade() {
                 compartilhamento e revogar o consentimento. Na prática:
             </p>
             <ul>
-                <li>Para sair dos alertas, use o botão <strong>Sair da lista</strong> com o mesmo número: a inscrição e o número são apagados na hora.</li>
                 <li>Os relatos não são ligados a você (guardamos só um código do IP), então em geral não é possível localizar um relato específico seu. Eles somem sozinhos em 24 horas.</li>
                 <li>Para outros pedidos, use o contato acima. Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).</li>
             </ul>
@@ -79,9 +77,6 @@ export default function Privacidade() {
                 As coordenadas dos relatos são arredondadas antes de gravar, o IP é transformado em código, os envios têm limite por tempo e a
                 conexão é sempre criptografada (HTTPS).
             </p>
-
-            <h2>Crianças e adolescentes</h2>
-            <p>A inscrição nos alertas por WhatsApp é para maiores de 18 anos ou com autorização de um responsável.</p>
 
             <h2>Mudanças nesta política</h2>
             <p>

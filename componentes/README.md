@@ -14,7 +14,7 @@ Tudo o que aparece na tela fica aqui, separado por área. Os componentes só des
 | **Aba "Para você"** (junta as seções abaixo) | `para-voce/ParaVoce.tsx` |
 | · Agora: condições atuais, calor, ar, sol, 7 dias | `para-voce/SecaoAgora.tsx`, `para-voce/PrevisaoDias.tsx` |
 | · Seu bairro: risco de alagamento explicado | `para-voce/SecaoBairro.tsx` |
-| · Avisos e inscrição no WhatsApp | `para-voce/AlertasWhatsApp.tsx` |
+| · Mandar a situação no WhatsApp e alertas oficiais | `para-voce/CompartilharSituacao.tsx` |
 | · Relatos dos vizinhos, confirmar e contestar | `para-voce/RelatosMoradores.tsx` |
 | · Praias da ilha | `para-voce/SecaoPraias.tsx` |
 | · Previsão hora a hora | `para-voce/SecaoPrevisao.tsx`, `graficos/Grafico.tsx`, `graficos/MapaTermico.tsx` |

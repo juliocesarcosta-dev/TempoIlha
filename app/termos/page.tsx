@@ -5,7 +5,7 @@ import { ATUALIZACAO_TEXTOS_LEGAIS, RESPONSAVEL } from '@/lib/legal';
 
 export const metadata: Metadata = {
     title: 'Termos de uso · Tempo Ilha',
-    description: 'Regras de uso do Tempo Ilha, dos relatos de moradores e dos alertas por WhatsApp.',
+    description: 'Regras de uso do Tempo Ilha e dos relatos de moradores.',
 };
 
 export default function Termos() {
@@ -37,32 +37,24 @@ export default function Termos() {
                 <li>Ao enviar, você permite que o relato (sem dados pessoais) seja exibido no site, no <Link href="/parceiros">painel de parceiros</Link> e na rota pública <code>/api/relatos</code>, inclusive para uso pela Defesa Civil e pela imprensa.</li>
             </ul>
 
-            <h2>4. Alertas por WhatsApp</h2>
-            <ul>
-                <li>A inscrição é voluntária, gratuita e pode ser cancelada a qualquer momento no próprio site.</li>
-                <li>Use só um número que seja seu ou que você tenha autorização para cadastrar.</li>
-                <li>O envio depende da plataforma do WhatsApp (Meta) e da sua conexão. Não garantimos que todo alerta chegue nem que chegue a tempo.</li>
-                <li>Cada número recebe no máximo um alerta a cada 6 horas.</li>
-            </ul>
-
-            <h2>5. Disponibilidade</h2>
+            <h2>4. Disponibilidade</h2>
             <p>
                 O serviço pode ficar fora do ar, mudar ou ser encerrado, por exemplo quando uma fonte de dados externa falhar.
                 Na medida permitida pela lei, o Tempo Ilha não responde por danos decorrentes do uso das estimativas, de falhas de terceiros
                 ou da indisponibilidade do serviço.
             </p>
 
-            <h2>6. Propriedade intelectual</h2>
+            <h2>5. Propriedade intelectual</h2>
             <p>
                 © Tempo Ilha. Todos os direitos reservados sobre o nome, a identidade visual, os textos e o código. As fotografias pertencem aos seus
                 autores e seguem as licenças indicadas nos créditos. Os dados de clima e maré são do Open-Meteo (CC BY 4.0), e os de bairros e
                 praias, do OpenStreetMap (ODbL).
             </p>
 
-            <h2>7. Privacidade</h2>
+            <h2>6. Privacidade</h2>
             <p>O uso dos seus dados está descrito na <Link href="/privacidade">política de privacidade</Link>.</p>
 
-            <h2>8. Lei aplicável e contato</h2>
+            <h2>7. Lei aplicável e contato</h2>
             <p>
                 Estes termos seguem as leis brasileiras, incluindo o Código de Defesa do Consumidor e a LGPD. Dúvidas e pedidos:{" "}
                 <a href={RESPONSAVEL.contato} target="_blank" rel="noopener noreferrer">{RESPONSAVEL.contato.replace('https://', '')}</a>.

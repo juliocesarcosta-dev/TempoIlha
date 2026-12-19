@@ -2,7 +2,6 @@ import { createHash } from 'crypto';
 import { alterarColecao, lerColecao } from './armazenamento';
 import { supabase, supabaseConfigurado } from './supabase';
 import { Relato, VotoRelato } from '@/interfaces/Relatos';
-import { Inscricao } from '@/interfaces/Alertas';
 import { situacaoRelato } from '@/utils/moderacao';
 
 /**
@@ -12,12 +11,11 @@ import { situacaoRelato } from '@/utils/moderacao';
  */
 const usarSupabase = supabaseConfigurado;
 if (!supabaseConfigurado() && process.env.NODE_ENV === 'production') {
-    console.warn('[Tempo Ilha] Supabase não configurado: relatos e inscrições vão para arquivos locais em /data.');
+    console.warn('[Tempo Ilha] Supabase não configurado: relatos e votos vão para arquivos locais em /data.');
 }
 
 const ARQUIVO_RELATOS = 'relatos.json';
 const ARQUIVO_AVALIACOES = 'avaliacoes.json';
-const ARQUIVO_INSCRICOES = 'inscricoes.json';
 
 /** Como o relato fica guardado: sem contagens (calculadas na leitura) e com o hash de origem. */
 type RelatoGravado = Omit<Relato, 'confirmacoes' | 'contestacoes' | 'situacao'> & { origem?: string };
@@ -29,10 +27,6 @@ interface LinhaRelato {
     id: string; criado_em: string; tipo: Relato['tipo']; bairro: string; municipio: string;
     ponto: string | null; latitude: number | string; longitude: number | string;
     avaliacoes_relatos?: { voto: number }[];
-}
-interface LinhaInscricao {
-    telefone: string; bairro: string; criado_em: string; ultimo_alerta: string | null;
-    latitude: number | string | null; longitude: number | string | null;
 }
 
 const COLUNAS_RELATO = 'id, criado_em, tipo, bairro, municipio, ponto, latitude, longitude, avaliacoes_relatos(voto)';
@@ -55,14 +49,6 @@ const paraRelato = (l: LinhaRelato): Relato => comVotos({
     latitude: Number(l.latitude),
     longitude: Number(l.longitude),
 }, (l.avaliacoes_relatos ?? []).map(a => a.voto));
-
-const paraInscricao = (l: LinhaInscricao): Inscricao => ({
-    telefone: l.telefone,
-    bairro: l.bairro,
-    criadoEm: new Date(l.criado_em).toISOString(),
-    ...(l.ultimo_alerta ? { ultimoAlerta: new Date(l.ultimo_alerta).toISOString() } : {}),
-    ...(l.latitude !== null && l.longitude !== null ? { latitude: Number(l.latitude), longitude: Number(l.longitude) } : {}),
-});
 
 function falhou(operacao: string, erro: { message: string } | null): never {
     console.error(`[Tempo Ilha] Supabase: falha ao ${operacao}`, erro?.message);
@@ -199,56 +185,4 @@ export async function contarAvaliacoesDaOrigem(origem: string, desde: Date): Pro
     }
     return (await lerColecao<AvaliacaoGravada>(ARQUIVO_AVALIACOES))
         .filter(a => a.origem === origem && new Date(a.criadoEm) >= desde).length;
-}
-
-// ---------- Inscrições de alerta ----------
-
-export async function inscrever(telefone: string, bairro: string, ponto?: { latitude: number; longitude: number }): Promise<void> {
-    const coordenadas = ponto ? { latitude: ponto.latitude, longitude: ponto.longitude } : { latitude: null, longitude: null };
-    if (usarSupabase()) {
-        const { error } = await supabase()
-            .from('inscricoes_alertas')
-            .upsert({ telefone, bairro, ...coordenadas, criado_em: new Date().toISOString(), ultimo_alerta: null }, { onConflict: 'telefone' });
-        if (error) falhou('gravar inscrição', error);
-        return;
-    }
-    await alterarColecao<Inscricao, void>(ARQUIVO_INSCRICOES, itens => ({
-        itens: [...itens.filter(i => i.telefone !== telefone), { telefone, bairro, criadoEm: new Date().toISOString(), ...(ponto ?? {}) }],
-        resultado: undefined,
-    }));
-}
-
-export async function cancelarInscricao(telefone: string): Promise<boolean> {
-    if (usarSupabase()) {
-        const { data, error } = await supabase().from('inscricoes_alertas').delete().eq('telefone', telefone).select('telefone');
-        if (error) falhou('cancelar inscrição', error);
-        return (data?.length ?? 0) > 0;
-    }
-    return alterarColecao<Inscricao, boolean>(ARQUIVO_INSCRICOES, itens => {
-        const restantes = itens.filter(i => i.telefone !== telefone);
-        return { itens: restantes, resultado: restantes.length !== itens.length };
-    });
-}
-
-export async function listarInscricoes(): Promise<Inscricao[]> {
-    if (usarSupabase()) {
-        const { data, error } = await supabase().from('inscricoes_alertas').select('telefone, bairro, criado_em, ultimo_alerta, latitude, longitude');
-        if (error) falhou('ler inscrições', error);
-        return (data as LinhaInscricao[]).map(paraInscricao);
-    }
-    return lerColecao<Inscricao>(ARQUIVO_INSCRICOES);
-}
-
-export async function marcarAlertados(telefones: string[], quando: Date): Promise<void> {
-    if (!telefones.length) return;
-    if (usarSupabase()) {
-        const { error } = await supabase().from('inscricoes_alertas').update({ ultimo_alerta: quando.toISOString() }).in('telefone', telefones);
-        if (error) falhou('registrar alertas enviados', error);
-        return;
-    }
-    const conjunto = new Set(telefones);
-    await alterarColecao<Inscricao, void>(ARQUIVO_INSCRICOES, itens => ({
-        itens: itens.map(i => (conjunto.has(i.telefone) ? { ...i, ultimoAlerta: quando.toISOString() } : i)),
-        resultado: undefined,
-    }));
 }

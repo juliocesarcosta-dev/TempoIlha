@@ -1,5 +1,5 @@
 
-// Funções puras de análise, usadas tanto no navegador quanto nas rotas de API (alertas).
+// Funções puras de análise, usadas no navegador, nos scripts de validação e nos testes.
 import { dataUTC, formatarDataHora, horaLocal, indiceHorarioAtual } from './utilidades';
 import { faseDaLua } from './lua';
 
@@ -244,7 +244,7 @@ export function classificarQualidadeAr(aqi: number | null | undefined) {
     return { nivel: "Muito ruim", mensagem: "Fique em ambientes fechados sempre que possível." };
 }
 
-/** Texto curto para compartilhar ou enviar por WhatsApp. */
+/** Texto curto para a pessoa compartilhar a situação pelo WhatsApp. */
 export function mensagemAlerta(local: string, risco: RiscoAlagamento, sizigia: AlertaSizigia): string {
     const linhas = [`*Tempo Ilha*: risco de alagamento *${risco.nivel.toUpperCase()}* em ${local}.`];
     if (risco.motivos.length) linhas.push(...risco.motivos.slice(0, 3).map(m => `• ${m}`));

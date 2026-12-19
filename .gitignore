@@ -41,5 +41,5 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# dados salvos pelo app (relatos e inscrições de alerta)
+# dados salvos pelo app em desenvolvimento (relatos e votos)
 /data

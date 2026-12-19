@@ -7,12 +7,12 @@ import path from 'path';
  * (ex.: Vercel) o disco não é persistente: troque por um banco (Postgres, Redis, Supabase...).
  */
 // Lida a cada uso para os testes poderem apontar para uma pasta temporária
-const pasta = () => process.env.TEMPO_ILHA_DATA_DIR || path.join(process.cwd(), 'data');
+const pasta = () => process.env.TEMPO_ILHA_DATA_DIR || path.join(/*turbopackIgnore: true*/ process.cwd(), 'data');
 let fila: Promise<unknown> = Promise.resolve();
 
 async function ler<T>(nome: string, padrao: T): Promise<T> {
     try {
-        return JSON.parse(await fs.readFile(path.join(pasta(), nome), 'utf8')) as T;
+        return JSON.parse(await fs.readFile(path.join(/*turbopackIgnore: true*/ pasta(), nome), 'utf8')) as T;
     } catch {
         return padrao;
     }
@@ -20,7 +20,7 @@ async function ler<T>(nome: string, padrao: T): Promise<T> {
 
 async function gravar<T>(nome: string, dados: T) {
     await fs.mkdir(pasta(), { recursive: true });
-    const destino = path.join(pasta(), nome);
+    const destino = path.join(/*turbopackIgnore: true*/ pasta(), nome);
     const temporario = `${destino}.tmp`;
     await fs.writeFile(temporario, JSON.stringify(dados, null, 2));
     await fs.rename(temporario, destino);
