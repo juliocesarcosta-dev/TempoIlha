@@ -1,3 +1,5 @@
+'use client';
+
 /** Mandar a situação do bairro pelo WhatsApp (só abre o app com o texto pronto; nada é guardado) e onde receber alertas oficiais. */
 export default function CompartilharSituacao({ mensagem }: { mensagem: string }) {
     return (
@@ -5,14 +7,14 @@ export default function CompartilharSituacao({ mensagem }: { mensagem: string })
             <p className="font-semibold text-anil-escuro">Avise quem está com você</p>
             <p className="mt-1 text-sm text-tinta-suave">Mande a situação do bairro para a família ou para quem está a caminho.</p>
 
-            <a
-                href={`https://wa.me/?text=${encodeURIComponent(mensagem)}`}
-                target="_blank"
-                rel="noopener noreferrer"
+            {/* Botão, e não link: bloqueadores de anúncio (listas "social") escondem links para wa.me. */}
+            <button
+                type="button"
+                onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(mensagem)}`, "_blank", "noopener,noreferrer")}
                 className="mt-4 block w-full rounded-full border border-anil py-2.5 text-center text-sm font-semibold text-anil hover:bg-anil-claro"
             >
                 Enviar a situação no WhatsApp
-            </a>
+            </button>
 
             <div className="mt-6 border-t border-linha pt-5 text-sm">
                 <p className="font-semibold text-anil-escuro">Alertas oficiais</p>
