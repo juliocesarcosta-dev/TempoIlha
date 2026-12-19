@@ -53,7 +53,7 @@ export default function SecaoAgora({ dados }: { dados: DadosDoLocal }) {
                         <Selo tom={tomDoNivel(ar.nivel)}>{ar.nivel}</Selo>
                     </div>
                     <p className="mt-3 text-sm leading-relaxed">{ar.mensagem || "Aguardando dados."}</p>
-                    {qualidadeAr.aqi !== null && <p className="numero mt-2 text-xs text-tinta-suave">Índice {qualidadeAr.aqi} · PM2.5 {qualidadeAr.pm2_5} µg/m³</p>}
+                    {qualidadeAr.aqi !== null && <p className="numero mt-2 text-xs text-tinta-suave">Índice {qualidadeAr.aqi} · PM2,5 {qualidadeAr.pm2_5?.toLocaleString("pt-BR") ?? "—"} µg/m³</p>}
                 </Cartao>
                 <Cartao destaque={tomDoNivel(uv.nivel)}>
                     <div className="flex items-center justify-between gap-3">
@@ -72,7 +72,7 @@ export default function SecaoAgora({ dados }: { dados: DadosDoLocal }) {
 
             {medias.temperaturaMedia !== null && (
                 <p className="numero mt-4 text-sm text-tinta-suave">
-                    Em {mesAtual}, a média dos últimos cinco anos é de {medias.temperaturaMedia}°C e {medias.chuvaTotalMedia} mm de chuva no mês.
+                    Em {mesAtual}, a média dos últimos cinco anos é de {medias.temperaturaMedia.toLocaleString("pt-BR")}°C e {(medias.chuvaTotalMedia ?? 0).toLocaleString("pt-BR")} mm de chuva no mês.
                 </p>
             )}
         </Secao>

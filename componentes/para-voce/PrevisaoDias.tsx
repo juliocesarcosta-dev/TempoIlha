@@ -1,4 +1,5 @@
 import { PrevisaoDiaria } from '@/services/clima';
+import { formatarNumero } from '@/utils/utilidades';
 
 /** Datas culturais da ilha em que a previsão pesa na programação. */
 function dataCultural(data: Date): string | null {
@@ -6,7 +7,8 @@ function dataCultural(data: Date): string | null {
     const dia = data.getDate();
     if (mes === 6 || (mes === 7 && dia <= 15)) return "São João";
     if (mes === 9 && dia === 8) return "Aniversário de São Luís";
-    if (mes === 12 && (dia === 24 || dia === 25)) return "Natal";
+    if (mes === 12 && dia === 24) return "Véspera de Natal";
+    if (mes === 12 && dia === 25) return "Natal";
     if (mes === 12 && dia === 31) return "Réveillon";
     return null;
 }
@@ -51,7 +53,7 @@ export default function PrevisaoDias({ previsao }: { previsao: PrevisaoDiaria | 
                                 <span className="numero w-7 text-sm font-semibold">{Math.round(maximas[i])}°</span>
                             </div>
                             <div className="text-right">
-                                <p className="numero text-sm text-anil"><span className="sm:hidden">{prob}% · </span>{previsao.precipitation_sum[i]?.toFixed(1)} mm</p>
+                                <p className="numero text-sm text-anil"><span className="sm:hidden">{prob}% · </span>{formatarNumero(previsao.precipitation_sum[i] ?? 0)} mm</p>
                                 {evento && <p className="text-[11px] font-semibold text-anil-escuro">{evento}</p>}
                             </div>
                         </li>

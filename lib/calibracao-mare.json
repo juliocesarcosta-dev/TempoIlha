@@ -1,9 +1,11 @@
 {
-  "fatorAmplitude": 1,
-  "deslocamentoMinutos": 0,
-  "referencia": null,
-  "pares": 0,
-  "erroMedioMinutos": null,
-  "erroMedioAlturaM": null,
-  "atualizadoEm": null
+  "fatorAmplitude": 1.28,
+  "deslocamentoMinutos": 66,
+  "ajusteNivelM": -0.45,
+  "nivelMedioTabuaM": 3.27,
+  "referencia": "Tábua da Marinha (DHN), estação São Luís, set–dez/2026",
+  "pares": 421,
+  "erroMedioMinutos": 8,
+  "erroMedioAlturaM": 0.14,
+  "atualizadoEm": "2026-12-19T13:32:12.316Z"
 }

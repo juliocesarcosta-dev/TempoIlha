@@ -1,6 +1,6 @@
 
 // Funções puras de análise, usadas no navegador, nos scripts de validação e nos testes.
-import { dataUTC, formatarDataHora, horaLocal, indiceHorarioAtual } from './utilidades';
+import { dataUTC, formatarDataHora, formatarNumero, horaLocal, indiceHorarioAtual } from './utilidades';
 import { faseDaLua } from './lua';
 
 export type NivelRisco = "Sem dados" | "Baixo" | "Moderado" | "Alto";
@@ -61,6 +61,29 @@ export function proximosExtremos(tempos: string[] = [], alturas: (number | null)
     });
 }
 
+/**
+ * Refina horário e altura de cada extremo com uma parábola nos três pontos em volta.
+ * A série do modelo é horária; a tábua da Marinha tem minutos.
+ */
+export function refinarExtremos(tempos: string[], alturas: (number | null)[], extremos: ExtremoMare[]): ExtremoMare[] {
+    return extremos.map(e => {
+        const i = tempos.indexOf(e.horario);
+        const [a, b, c] = [alturas[i - 1], alturas[i], alturas[i + 1]];
+        if (i < 1 || a == null || b == null || c == null || a - 2 * b + c === 0) return e;
+        const desvio = Math.max(-0.5, Math.min(0.5, 0.5 * (a - c) / (a - 2 * b + c))); // em horas
+        const horario = new Date(dataUTC(e.horario).getTime() + desvio * 3600000).toISOString().slice(0, 16);
+        return { ...e, horario, altura: Math.round((b - 0.25 * (a - c) * desvio) * 1000) / 1000 };
+    });
+}
+
+/**
+ * Próximos extremos com horário em minutos, para mostrar na tela (tábua, próxima preamar, praia).
+ * Os cálculos que cruzam com a chuva hora a hora (risco, sizígia, praia) usam `proximosExtremos`.
+ */
+export function proximosExtremosRefinados(tempos: string[] = [], alturas: (number | null)[] = [], horas = 72, agora: Date = new Date()): ExtremoMare[] {
+    return refinarExtremos(tempos, alturas, proximosExtremos(tempos, alturas, horas, agora));
+}
+
 export function estadoDaMare(tempos: string[] = [], alturas: (number | null)[] = [], agora: Date = new Date()): { atual: number | null; estado: "enchendo" | "vazando" | null } {
     if (!tempos.length) return { atual: null, estado: null };
     const i = indiceHorarioAtual(tempos, agora);
@@ -80,8 +103,10 @@ export const PARAMETROS_RISCO = {
     pesoChuvaPrevista3h: 1.5,
     /** pontos por metro de maré acima do nível médio */
     pesoMare: 4,
-    /** sem chuva (componente < 1), a maré vale só esta fração */
+    /** sem chuva, a maré vale só esta fração (alaga só mangue e palafitas) */
     fracaoMareSemChuva: 0.25,
+    /** pontos de chuva a partir dos quais a maré conta inteira (ex.: 5 mm/h + 6 mm em 6 h + 2 mm previstos) */
+    chuvaParaMareCheia: 20,
     limiarModerado: 7,
     limiarAlto: 15,
 };
@@ -91,8 +116,11 @@ export function pontuacaoRisco(v: { chuvaUltimaHora: number; chuvaAcumulada6h: n
     // Só a maré acima do nível médio "segura" a drenagem
     const componenteMare = Math.max(0, v.mareMax) * p.pesoMare;
     const componenteChuva = v.chuvaUltimaHora * p.pesoChuva1h + v.chuvaAcumulada6h * p.pesoChuva6h + v.chuvaPrevista3h * p.pesoChuvaPrevista3h;
-    // Sem chuva, maré alta sozinha não alaga as ruas (só áreas de mangue/palafitas)
-    const base = componenteChuva < 1 ? componenteChuva + componenteMare * p.fracaoMareSemChuva : componenteChuva + componenteMare;
+    // A maré alta atrapalha a drenagem na medida em que há água para drenar: sem chuva vale só uma fração
+    // (alaga mangue e palafitas), e o peso cresce aos poucos com a chuva até contar inteiro. Sem degraus:
+    // uma garoa não pode, sozinha, liberar o peso todo da maré.
+    const fracaoMare = Math.min(1, Math.max(p.fracaoMareSemChuva, componenteChuva / p.chuvaParaMareCheia));
+    const base = componenteChuva + componenteMare * fracaoMare;
     return Math.round(base * (v.fatorLocal ?? 1) * 10) / 10;
 }
 
@@ -145,10 +173,10 @@ export function calcularRiscoAlagamento(params: {
     const nivel = nivelDaPontuacao(pontuacao);
 
     const motivos: string[] = [];
-    if (chuvaUltimaHora > 0) motivos.push(`Chuva na última hora: ${chuvaUltimaHora.toFixed(1)} mm`);
-    if (chuvaAcumulada6h > 0) motivos.push(`Acumulado em 6 h: ${chuvaAcumulada6h.toFixed(1)} mm`);
-    if (chuvaPrevista3h > 0) motivos.push(`Previsão para as próximas 3 h: ${chuvaPrevista3h.toFixed(1)} mm`);
-    if (mareMax / escalaMare > 0.8) motivos.push(`Maré alta nas próximas horas (${mareMax.toFixed(1)} m acima do nível médio)`);
+    if (chuvaUltimaHora > 0) motivos.push(`Chuva na última hora: ${formatarNumero(chuvaUltimaHora)} mm`);
+    if (chuvaAcumulada6h > 0) motivos.push(`Acumulado em 6 h: ${formatarNumero(chuvaAcumulada6h)} mm`);
+    if (chuvaPrevista3h > 0) motivos.push(`Previsão para as próximas 3 h: ${formatarNumero(chuvaPrevista3h)} mm`);
+    if (mareMax / escalaMare > 0.8) motivos.push(`Maré alta nas próximas horas (${formatarNumero(mareMax)} m acima do nível médio)`);
     motivos.push(...motivosLocais);
 
     return {
@@ -185,7 +213,7 @@ export function verificarAlertaSizigia(params: {
             return {
                 ativo: true,
                 horario: preamar.horario,
-                mensagem: `Maré de sizígia (${lua.nome}) com preamar ${formatarDataHora(preamar.horario, agora).toLowerCase()} e cerca de ${chuvaJanela.toFixed(0)} mm de chuva previstos perto desse horário. Risco elevado de alagamento nas áreas baixas.`,
+                mensagem: `Maré de sizígia (${lua.nome}) com preamar ${formatarDataHora(preamar.horario, agora).toLowerCase()} e cerca de ${formatarNumero(chuvaJanela, 0)} mm de chuva previstos perto desse horário. Risco elevado de alagamento nas áreas baixas.`,
             };
         }
     }
@@ -194,7 +222,7 @@ export function verificarAlertaSizigia(params: {
         ativo: false,
         mensagem: luaHoje.sizigia
             ? `Período de maré de sizígia (${luaHoje.nome}): as marés estão mais altas que o normal. Se chover forte perto da preamar, a chance de alagamento aumenta.`
-            : `Marés de quadratura (${luaHoje.nome}): amplitude menor que o normal.`,
+            : `Longe da sizígia (${luaHoje.nome.toLowerCase()}): marés menores que nas luas nova e cheia.`,
     };
 }
 
@@ -204,9 +232,9 @@ export function calcularCondicaoPesca(ventoAtual: number | null | undefined, ven
     const ventoMaximo = ventoProximas.length ? Math.max(ventoAtual, ...ventoProximas) : ventoAtual;
     const onda = ondaMaxima ?? 0;
 
-    if (ventoMaximo >= 40 || onda >= 2.5) return { nivel: "Não recomendado", mensagem: `Vento de até ${Math.round(ventoMaximo)} km/h e ondas de até ${onda.toFixed(1)} m previstos. Evite sair para pescar.` };
-    if (ventoMaximo >= 25 || onda >= 1.5) return { nivel: "Atenção", mensagem: `Vento de até ${Math.round(ventoMaximo)} km/h e ondas de até ${onda.toFixed(1)} m. Redobre o cuidado no mar.` };
-    return { nivel: "Condições seguras", mensagem: `Vento de até ${Math.round(ventoMaximo)} km/h e ondas de até ${onda.toFixed(1)} m. Condições favoráveis.` };
+    if (ventoMaximo >= 40 || onda >= 2.5) return { nivel: "Não recomendado", mensagem: `Vento de até ${Math.round(ventoMaximo)} km/h e ondas de até ${formatarNumero(onda)} m previstos. Evite sair para pescar.` };
+    if (ventoMaximo >= 25 || onda >= 1.5) return { nivel: "Atenção", mensagem: `Vento de até ${Math.round(ventoMaximo)} km/h e ondas de até ${formatarNumero(onda)} m. Redobre o cuidado no mar.` };
+    return { nivel: "Condições seguras", mensagem: `Vento de até ${Math.round(ventoMaximo)} km/h e ondas de até ${formatarNumero(onda)} m. Condições favoráveis.` };
 }
 
 /**

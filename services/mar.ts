@@ -1,5 +1,6 @@
 import calibracaoSalva from '@/lib/calibracao-mare.json';
 import { aplicarCalibracao, calibracaoAtiva, CalibracaoMare } from '@/utils/calibracaoMare';
+import { formatarComSinal, formatarNumero } from '@/utils/utilidades';
 
 // Ponto no mar ao norte da ilha (Baía de São Marcos / Atlântico). O modelo de maré do Open-Meteo
 // tem resolução de ~8 km, então usamos uma célula oceânica (cell_selection=sea).
@@ -8,6 +9,18 @@ import { aplicarCalibracao, calibracaoAtiva, CalibracaoMare } from '@/utils/cali
 export const PONTO_MAR_ILHA = { latitude: -2.29, longitude: -44.21 };
 
 export const CALIBRACAO_MARE = calibracaoSalva as CalibracaoMare;
+
+/**
+ * Nível médio da estação acima do zero da carta (São Luís: 3,27 m), quando a calibração o informa.
+ * Somado à altura (em relação ao nível médio), dá a altura como aparece na tábua da Marinha.
+ */
+export const NIVEL_MEDIO_TABUA: number | null =
+    calibracaoAtiva(CALIBRACAO_MARE) && CALIBRACAO_MARE.nivelMedioTabuaM ? CALIBRACAO_MARE.nivelMedioTabuaM : null;
+
+/** Altura para mostrar na aba de pesca: como na tábua da Marinha se houver o nível médio, senão com sinal. */
+export function alturaParaExibir(alturaNivelMedio: number): string {
+    return NIVEL_MEDIO_TABUA === null ? formatarComSinal(alturaNivelMedio) : formatarNumero(alturaNivelMedio + NIVEL_MEDIO_TABUA);
+}
 
 export interface DadosMaritimos {
     hourly?: {

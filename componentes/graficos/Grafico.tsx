@@ -27,7 +27,7 @@ const VARIAVEIS: Variavel[] = [
 
 function arredondar(v: number, casas: number) {
     const f = 10 ** casas;
-    return Math.round(v * f) / f;
+    return (Math.round(v * f) / f).toLocaleString("pt-BR");
 }
 
 /** Painel com uma variável por vez: evita seis gráficos empilhados e rótulos sobrepostos. */

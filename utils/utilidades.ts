@@ -52,3 +52,13 @@ export function formatarDataHora(iso: string | undefined, hoje: Date = new Date(
 export function normalizarTexto(texto: string): string {
     return (texto || "").normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 }
+
+/** Número no formato brasileiro (vírgula decimal): formatarNumero(29.7) → "29,7". */
+export function formatarNumero(valor: number, casas = 1): string {
+    return valor.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas });
+}
+
+/** Altura com sinal (+1,2 / −0,4), para maré. */
+export function formatarComSinal(valor: number, casas = 1): string {
+    return `${valor > 0 ? "+" : ""}${formatarNumero(valor, casas)}`;
+}

@@ -52,7 +52,7 @@ Pelo Censo 2022, São Luís tem 100 favelas e comunidades urbanas com mais de 35
 | **Quem se desloca pela cidade** (trabalhadores, estudantes, motoristas de app) | Se dá para sair agora ou esperar a chuva passar | Previsão hora a hora, relatos de rua intransitável |
 | **Pescadores artesanais e marisqueiras** (Raposa, Ribamar, Vila Embratel, Anjo da Guarda) | Vento, ondas e horário de preamar e baixa-mar | Aba "Pesca e marés", tábua de 3 dias, fase da lua, aviso de defeso |
 | **Quem faz travessia na baía** (ferry e lanchas para Alcântara e Cujupe) | Se o mar está agitado | Condição do mar, vento, maré |
-| **Banhistas e turistas** | Qual praia e qual horário | 23 praias, melhor horário (maré baixa, de dia, sem chuva), link da balneabilidade |
+| **Banhistas e turistas** | Qual praia e qual horário | 25 praias, melhor horário (maré baixa, de dia, sem chuva), link da balneabilidade |
 | **Pessoas sensíveis ao calor e ao ar** (idosos, crianças, asmáticos) | Sensação térmica, UV e qualidade do ar | Cards de calor, sol e qualidade do ar |
 | **Defesa Civil, imprensa, associações de moradores** (parceiros) | Onde as pessoas estão relatando alagamento | [Painel de parceiros](#páginas) em `/parceiros`: mapa, resumo por bairro, linha do tempo e CSV |
 
@@ -70,7 +70,7 @@ O Maranhão tem o maior número de pescadores profissionais do país (267.626 re
   - alerta de sizígia;
   - botão para mandar a situação do bairro pelo WhatsApp (só abre o app com o texto pronto) e o caminho dos alertas oficiais (SMS 40199);
   - relatos dos vizinhos, com os botões **Também vejo** e **Não está assim** (moderação pelos vizinhos).
-- **Praias**: 23 praias agrupadas por município, a mais próxima já selecionada, melhor horário e link do boletim de balneabilidade da SEMA.
+- **Praias**: 25 praias agrupadas por município, a mais próxima já selecionada, melhor horário e link do boletim de balneabilidade da SEMA.
 - **Previsão hora a hora**: um gráfico com seis variáveis para escolher (temperatura, sensação, umidade, chuva, chance de chuva, UV) e uma faixa térmica de 24 horas.
 - **Galeria**: fotos da ilha com créditos.
 
@@ -284,11 +284,11 @@ flowchart TD
     A --> C3[Prevista nas próximas 3 h × 1,5]
     B[Nível do mar<br/>Open-Meteo Marine] --> M[Maior maré nas próximas 3 h<br/>acima do nível médio × 4]
     C1 & C2 & C3 --> CH[Componente chuva]
-    CH --> Q{Chuva < 1?}
-    M --> Q
-    Q -- sim --> B1[base = chuva + maré × 0,25<br/>maré sozinha pesa pouco]
-    Q -- não --> B2[base = chuva + maré]
-    B1 & B2 --> P[pontuação = base × fator local]
+    CH --> FR[peso da maré = chuva ÷ 20<br/>no mínimo 0,25 · no máximo 1]
+    M --> B1
+    FR --> B1[base = chuva + maré × peso da maré]
+    CH --> B1
+    B1 --> P[pontuação = base × fator local]
     F[Fator local] --> P
     ALT[Altitude: menos de 5 m +0,5<br/>menos de 10 m +0,25 · mais de 25 m −0,2] --> F
     HIST[Bairro com histórico de alagamento +0,25] --> F
@@ -318,7 +318,7 @@ Para cada preamar das próximas 48 h, o sistema calcula a fase da lua (`utils/lu
 ### 6.4 Maré, tábua e praia
 
 - **Preamar e baixa-mar**: máximos e mínimos locais da série horária de `sea_level_height_msl`. As alturas são relativas ao nível médio do mar, não ao zero da tábua da Marinha.
-- **Calibração com a tábua da Marinha** (`utils/calibracaoMare.ts`, arquivo `lib/calibracao-mare.json`): desloca o horário do modelo em N minutos e multiplica a amplitude por um fator, mantendo a grade horária por interpolação. Sem calibração (o estado atual), o fator é 1 e o deslocamento é 0, e a aba de pesca avisa que a maré não está calibrada. Como gerar a calibração: seção 14.
+- **Calibração com a tábua da Marinha** (`utils/calibracaoMare.ts`, arquivo `lib/calibracao-mare.json`): desloca o horário do modelo em N minutos, multiplica a amplitude por um fator e corrige o nível, mantendo a grade horária por interpolação. Calibração em uso: tábua da Marinha (DHN), estação São Luís, set–dez/2026, com 421 pares: **+66 min, ×1,28, −0,45 m**; diferença média de 8 min e 0,14 m. Num período independente (jan–ago/2026) o ajuste dá 67 min e ×1,27. Na tela, os horários são refinados por uma parábola (minutos, não só a hora cheia) e, na aba de pesca, as alturas aparecem acima do zero da carta (nível médio 3,27 m), como na tábua oficial. O risco continua usando a maré em relação ao nível médio. Como recalibrar: seção 14.
 - **Maré enchendo ou vazando**: compara a hora atual com a seguinte.
 - **Melhor hora de praia**: primeira baixa-mar das próximas 72 h entre 7h e 17h, sem chuva (menos de 0,5 mm) uma hora antes, na hora e uma hora depois.
 
@@ -446,7 +446,7 @@ Corpo: `{ voto: "confirma" | "contesta" }`
 | Open-Meteo Air Quality | US AQI, PM2,5 e PM10 | navegador |
 | BigDataCloud | Município a partir da coordenada | navegador |
 | Nominatim / OpenStreetMap | Bairro a partir da coordenada | navegador |
-| OpenStreetMap (Overpass) | Coordenadas das 23 praias, levantadas uma vez e fixadas em `services/praia.ts` | — |
+| OpenStreetMap (Overpass) | Coordenadas das 25 praias, levantadas uma vez e fixadas em `services/praia.ts` | — |
 | SEMA-MA | Link do boletim de balneabilidade | link |
 | Marinha (CHM) | Link da tábua oficial de marés | link |
 | Tiles do OpenStreetMap | Fundo do mapa do painel de parceiros | navegador (`/parceiros`) |
@@ -638,13 +638,13 @@ Abra http://localhost:3000. Sem nenhuma variável preenchida, o app funciona: os
 
 ### Testes automatizados
 
-`npm test` roda 74 testes em `testes/`:
+`npm test` roda 80 testes em `testes/`:
 
 | Arquivo | Cobre |
 |---|---|
 | `analises.test.ts` | Pontuação e níveis do risco, janelas de chuva, maré calibrada, extremos e estado da maré, sizígia (sizígia × quadratura), melhor hora de praia, pesca, calor, ar, mensagem de alerta |
 | `moderacao.test.ts` | Situação dos relatos, resumo por bairro, fator de vulnerabilidade com relatos confirmados |
-| `calibracaoMare.test.ts` | Recupera atraso e amplitude de uma tábua sintética; aplicação na grade horária |
+| `calibracaoMare.test.ts` | Recupera atraso, amplitude e ajuste de nível de uma tábua sintética; aplicação na grade horária; horários refinados em minutos |
 | `validacao.test.ts` | Tabela de contingência, POD, FAR, CSI e sugestão de limiares |
 | `painel.test.ts` | Filtros, resumo por bairro, contagem por hora, CSV seguro |
 | `rotas.test.ts` | As rotas `/api` de relatos e de avaliação de verdade, com JSON numa pasta temporária: validação, arredondamento, limite de envios, hash do IP e moderação (autor, troca de voto, ocultação) |
@@ -666,14 +666,15 @@ A "chuva das próximas 3 h" usa a chuva que de fato caiu. Por isso o relatório 
 
 ### Calibrar a maré com a tábua da Marinha
 
-1. Copie para `dados-referencia/mare-marinha.csv` as preamares e baixa-mares da tábua oficial (data, hora local, altura). Use a estação do Porto de São Luís ou de Itaqui, de preferência 2 a 3 meses.
-2. Rode `npm run calibrar:mare -- --referencia "Tábua da Marinha, Porto de São Luís, jan–mar/2026"`.
-3. O script cruza cada extremo da tábua com o do modelo e calcula o atraso (mediana) e o fator de amplitude (mínimos quadrados). Depois grava `lib/calibracao-mare.json`.
-4. Faça um novo build. A aba de pesca passa a mostrar a fonte e o erro médio da calibração.
+1. Copie para `dados-referencia/mare-marinha.csv` as preamares e baixa-mares da tábua oficial (data, hora local, altura), de um período que já passou (o modelo precisa ter dados). A tábua de São Luís de 2026 já está extraída em `dados-referencia/tabua-marinha-sao-luis-2026.csv`.
+2. Rode `npm run calibrar:mare -- --nivel-medio 3.27 --referencia "Tábua da Marinha (DHN), estação São Luís, set–dez/2026"`. O `--nivel-medio` é o "Nível Médio" do cabeçalho da tábua.
+3. O script cruza cada extremo da tábua com o do modelo e calcula o atraso (mediana), o fator de amplitude (mínimos quadrados) e o ajuste de nível. Depois grava `lib/calibracao-mare.json`.
+4. Faça um novo build. A aba de pesca mostra a fonte e a diferença média da calibração.
+5. Quando sair a tábua de 2027, repita com os primeiros meses do ano para conferir se o ajuste continua estável.
 
 ## 15. Limitações conhecidas
 
-- **Maré ainda não calibrada**: o mecanismo de calibração existe, mas `lib/calibracao-mare.json` ainda não tem dados da tábua oficial. Até lá, as alturas do modelo são menores que as reais dentro da baía.
+- **Maré estimada, não oficial**: mesmo calibrada, a maré vem de um modelo, com diferença média de 8 min e 0,14 m (chega a ~0,2 m nas marés grandes). Para navegar, vale a tábua da Marinha.
 - **Risco ainda não validado**: o script de validação está pronto, mas falta preencher as ocorrências reais. Os limiares atuais são a calibração inicial.
 - **Resolução da previsão**: a chuva vem de uma grade de alguns quilômetros e não enxerga diferenças de poucas ruas.
 - **Lista de bairros preliminar**: a lista de bairros com histórico precisa ser validada com a Defesa Civil.
@@ -683,7 +684,8 @@ A "chuva das próximas 3 h" usa a chuva que de fato caiu. Por isso o relatório 
 
 ## 16. Próximos passos
 
-- Preencher os CSVs de `dados-referencia/` com dados oficiais, rodar a calibração e a validação, e ajustar `PARAMETROS_RISCO`.
+- Preencher `dados-referencia/ocorrencias-alagamento.csv` com ocorrências oficiais, rodar a validação e ajustar `PARAMETROS_RISCO`.
+- Recalibrar a maré com a tábua de 2027 da Marinha.
 - Guardar um histórico agregado e anônimo dos relatos (bairro, hora, tipo, confirmações), para a validação não depender só de fontes externas.
 - Acesso autenticado ao painel para a Defesa Civil, com exportação de períodos maiores.
 - Testes de interface de ponta a ponta (Playwright) para os fluxos de relato e voto.

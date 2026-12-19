@@ -1,11 +1,13 @@
 /**
  * Calibra a maré do modelo com a tábua da Marinha.
  *
- *   npm run calibrar:mare -- --arquivo dados-referencia/mare-marinha.csv --referencia "Tábua da Marinha, Porto de São Luís, jan–mar/2026"
+ *   npm run calibrar:mare -- --arquivo dados-referencia/mare-marinha.csv --nivel-medio 3.27 --referencia "Tábua da Marinha, Porto de São Luís, jan–mar/2026"
  *
  * O CSV tem uma linha por preamar/baixa-mar, copiada da tábua oficial (horário local da ilha):
  *   data,hora,altura_m
  *   2026-01-05,04:12,6.1
+ * --nivel-medio é o "Nível Médio" do cabeçalho da tábua (São Luís: 3,27 m). Com ele, o site mostra as alturas
+ * como na tábua da Marinha (acima do zero da carta) e corrige a diferença de nível do modelo.
  * Resultado: lib/calibracao-mare.json (lido pelo site em services/mar.ts).
  */
 import { writeFileSync } from 'fs';
@@ -17,6 +19,9 @@ async function principal() {
     const arquivo = argumento('arquivo', 'dados-referencia/mare-marinha.csv')!;
     const referencia = argumento('referencia', 'Tábua de marés da Marinha (DHN/CHM)')!;
     const saida = argumento('saida', 'lib/calibracao-mare.json')!;
+    const nivelTexto = argumento('nivel-medio', '');
+    const nivelMedio = nivelTexto ? Number(nivelTexto.replace(',', '.')) : null;
+    if (nivelMedio !== null && !Number.isFinite(nivelMedio)) throw new Error(`--nivel-medio inválido: ${nivelTexto}`);
 
     const linhas = lerCsv(arquivo).filter(l => l.data && l.hora && l.altura_m);
     if (linhas.length < 4) throw new Error(`${arquivo}: preencha pelo menos 4 linhas (data,hora,altura_m) com dados da tábua.`);
@@ -31,11 +36,11 @@ async function principal() {
 
     const modelo = extremosRefinados(mar.hourly?.time ?? [], mar.hourly?.sea_level_height_msl ?? []);
     const pares = parearExtremos(modelo, tabua);
-    const calibracao = ajustarCalibracao(pares, referencia);
+    const calibracao = ajustarCalibracao(pares, referencia, new Date(), nivelMedio);
     writeFileSync(saida, `${JSON.stringify(calibracao, null, 2)}\n`);
 
     console.log(`Tábua: ${tabua.length} extremos · modelo: ${modelo.length} · pares: ${pares.length}`);
-    console.log(`Deslocamento: ${calibracao.deslocamentoMinutos} min · fator de amplitude: ×${calibracao.fatorAmplitude}`);
+    console.log(`Deslocamento: ${calibracao.deslocamentoMinutos} min · fator de amplitude: ×${calibracao.fatorAmplitude} · ajuste de nível: ${calibracao.ajusteNivelM} m`);
     console.log(`Erro médio depois da calibração: ${calibracao.erroMedioMinutos} min e ${calibracao.erroMedioAlturaM} m`);
     console.log(`Gravado em ${saida}. Rode o build de novo para o site usar a calibração.`);
 }

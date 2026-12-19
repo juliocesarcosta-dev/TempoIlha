@@ -3,11 +3,15 @@
 // a preamar chega um pouco antes e a amplitude é bem menor que dentro da Baía de São Marcos.
 // A calibração corrige as duas coisas: desloca o horário e multiplica a amplitude.
 import { dataUTC } from './utilidades';
-import { ExtremoMare, extremosMare } from './analises';
+import { ExtremoMare, extremosMare, refinarExtremos } from './analises';
 
 export interface CalibracaoMare {
-    /** altura calibrada = altura do modelo × fator (em relação ao nível médio) */
+    /** altura calibrada = altura do modelo × fator + ajusteNivelM (em relação ao nível médio) */
     fatorAmplitude: number;
+    /** correção de nível, em metros: o nível médio do modelo não coincide com o da tábua */
+    ajusteNivelM?: number;
+    /** nível médio da estação acima do zero da carta (ex.: 3,27 m em São Luís), para mostrar alturas como na tábua */
+    nivelMedioTabuaM?: number | null;
     /** minutos somados ao horário do modelo (positivo = a maré real chega depois) */
     deslocamentoMinutos: number;
     /** de onde vieram os dados de referência, ex.: "Tábua da Marinha, Porto de São Luís, jan–mar/2026" */
@@ -25,7 +29,7 @@ export const SEM_CALIBRACAO: CalibracaoMare = {
     erroMedioMinutos: null, erroMedioAlturaM: null, atualizadoEm: null,
 };
 
-export const calibracaoAtiva = (c: CalibracaoMare) => c.pares > 0 && (c.fatorAmplitude !== 1 || c.deslocamentoMinutos !== 0);
+export const calibracaoAtiva = (c: CalibracaoMare) => c.pares > 0 && (c.fatorAmplitude !== 1 || c.deslocamentoMinutos !== 0 || !!c.ajusteNivelM);
 
 /**
  * Aplica a calibração mantendo a mesma grade de horários (para continuar cruzando com a chuva hora a hora).
@@ -42,7 +46,7 @@ export function aplicarCalibracao(tempos: string[], alturas: (number | null)[], 
         const [a, b] = [alturas[j], alturas[j + 1]];
         if (a === null || b === null) return null;
         const f = (alvo - ms[j]) / (ms[j + 1] - ms[j]);
-        return Math.round((a + (b - a) * f) * c.fatorAmplitude * 100) / 100;
+        return Math.round(((a + (b - a) * f) * c.fatorAmplitude + (c.ajusteNivelM ?? 0)) * 100) / 100;
     });
 }
 
@@ -84,9 +88,11 @@ const mediana = (v: number[]) => {
  * Ajuste a partir dos pares:
  * - deslocamento = mediana das diferenças de horário (robusta a um ou outro par ruim);
  * - fator = inclinação por mínimos quadrados entre as alturas centradas (a tábua usa o nível de redução,
- *   o modelo usa o nível médio; centrar as duas séries elimina essa diferença de referência).
+ *   o modelo usa o nível médio; centrar as duas séries elimina essa diferença de referência);
+ * - com o nível médio da estação (`nivelMedioTabuaM`, no cabeçalho da tábua), calcula também o ajuste de
+ *   nível, para a altura calibrada ficar na mesma referência da tábua menos o nível médio.
  */
-export function ajustarCalibracao(pares: ReturnType<typeof parearExtremos>, referencia: string, agora = new Date()): CalibracaoMare {
+export function ajustarCalibracao(pares: ReturnType<typeof parearExtremos>, referencia: string, agora = new Date(), nivelMedioTabuaM: number | null = null): CalibracaoMare {
     if (pares.length < 4) throw new Error(`Poucos pares para calibrar (${pares.length}); use pelo menos 4 preamares/baixa-mares.`);
     const deslocamentoMinutos = Math.round(mediana(pares.map(p => p.diferencaMin)));
     const hm = pares.map(p => p.modelo.altura);
@@ -97,23 +103,20 @@ export function ajustarCalibracao(pares: ReturnType<typeof parearExtremos>, refe
     if (varM === 0) throw new Error('As alturas do modelo não variam; confira os dados.');
     const fatorAmplitude = Math.round((cov / varM) * 100) / 100;
 
-    const erroMedioMinutos = Math.round(media(pares.map(p => Math.abs(p.diferencaMin - deslocamentoMinutos))));
-    const erroMedioAlturaM = Math.round(media(hm.map((h, i) => Math.abs((h - mm) * fatorAmplitude - (hr[i] - mr)))) * 100) / 100;
+    const ajusteNivelM = nivelMedioTabuaM === null ? 0 : Math.round((mr - nivelMedioTabuaM - fatorAmplitude * mm) * 100) / 100;
 
-    return { fatorAmplitude, deslocamentoMinutos, referencia, pares: pares.length, erroMedioMinutos, erroMedioAlturaM, atualizadoEm: agora.toISOString() };
+    const erroMedioMinutos = Math.round(media(pares.map(p => Math.abs(p.diferencaMin - deslocamentoMinutos))));
+    const erroMedioAlturaM = Math.round(media(hm.map((h, i) => nivelMedioTabuaM === null
+        ? Math.abs((h - mm) * fatorAmplitude - (hr[i] - mr))
+        : Math.abs(h * fatorAmplitude + ajusteNivelM - (hr[i] - nivelMedioTabuaM)))) * 100) / 100;
+
+    return {
+        fatorAmplitude, deslocamentoMinutos, ajusteNivelM, nivelMedioTabuaM, referencia, pares: pares.length,
+        erroMedioMinutos, erroMedioAlturaM, atualizadoEm: agora.toISOString(),
+    };
 }
 
-/**
- * Extremos do modelo com horário e altura refinados por uma parábola nos três pontos em volta
- * (a série é horária; a tábua da Marinha tem minutos).
- */
+/** Extremos do modelo com horário e altura refinados (a série é horária; a tábua da Marinha tem minutos). */
 export function extremosRefinados(tempos: string[], alturas: (number | null)[]): ExtremoMare[] {
-    return extremosMare(tempos, alturas).map(e => {
-        const i = tempos.indexOf(e.horario);
-        const [a, b, c] = [alturas[i - 1], alturas[i], alturas[i + 1]];
-        if (a == null || b == null || c == null || a - 2 * b + c === 0) return e;
-        const desvio = Math.max(-0.5, Math.min(0.5, 0.5 * (a - c) / (a - 2 * b + c))); // em horas
-        const horario = new Date(dataUTC(e.horario).getTime() + desvio * 3600000).toISOString().slice(0, 16);
-        return { ...e, horario, altura: Math.round((b - 0.25 * (a - c) * desvio) * 1000) / 1000 };
-    });
+    return refinarExtremos(tempos, alturas, extremosMare(tempos, alturas));
 }

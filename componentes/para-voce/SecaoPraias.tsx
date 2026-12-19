@@ -7,7 +7,7 @@ import { Localizacao } from '@/hooks/useLocalizacao';
 import { DadosMaritimos } from '@/services/mar';
 import { ClimaPraia, getClimaPraia, MunicipioIlha, Praia, PRAIA_PADRAO, PRAIAS_ILHA, praiaMaisProxima, URL_BALNEABILIDADE } from '@/services/praia';
 import { FOTOS } from '@/lib/fotos';
-import { estadoDaMare, proximosExtremos } from '@/utils/analises';
+import { estadoDaMare, proximosExtremosRefinados } from '@/utils/analises';
 import { formatarDataHora, indiceHorarioAtual } from '@/utils/utilidades';
 
 const MUNICIPIOS: MunicipioIlha[] = ["São Luís", "São José de Ribamar", "Raposa"];
@@ -31,7 +31,7 @@ export default function SecaoPraias({ localizacao, mar, melhorHoraPraia }: Secao
     const praiasDoMunicipio = useMemo(() => PRAIAS_ILHA.filter(p => p.municipio === municipioPraias), [municipioPraias]);
 
     const mare = estadoDaMare(mar.hourly?.time, mar.hourly?.sea_level_height_msl);
-    const proximaBaixaMar = proximosExtremos(mar.hourly?.time, mar.hourly?.sea_level_height_msl, 24).find(e => e.tipo === "Baixa-mar");
+    const proximaBaixaMar = proximosExtremosRefinados(mar.hourly?.time, mar.hourly?.sea_level_height_msl, 24).find(e => e.tipo === "Baixa-mar");
 
     useEffect(() => {
         getClimaPraia(praiaSelecionada.latitude, praiaSelecionada.longitude).then(setClimaPraia);
@@ -85,8 +85,8 @@ export default function SecaoPraias({ localizacao, mar, melhorHoraPraia }: Secao
                     <p className="text-xs text-tinta-suave">{praiaSelecionada.municipio}</p>
                     <p className="font-display text-3xl text-anil-escuro">{praiaSelecionada.nome}</p>
                     <dl className="mt-5 grid grid-cols-2 gap-4">
-                        <div><dt className="text-xs text-tinta-suave">Chuva agora</dt><dd className="numero mt-1 text-lg font-semibold">{climaPraia.hourly?.rain?.[indiceAgoraPraia] ?? "—"} mm</dd></div>
-                        <div><dt className="text-xs text-tinta-suave">Vento agora</dt><dd className="numero mt-1 text-lg font-semibold">{climaPraia.hourly?.wind_speed_10m?.[indiceAgoraPraia] ?? "—"} km/h</dd></div>
+                        <div><dt className="text-xs text-tinta-suave">Chuva agora</dt><dd className="numero mt-1 text-lg font-semibold">{climaPraia.hourly?.rain?.[indiceAgoraPraia]?.toLocaleString("pt-BR") ?? "—"} mm</dd></div>
+                        <div><dt className="text-xs text-tinta-suave">Vento agora</dt><dd className="numero mt-1 text-lg font-semibold">{climaPraia.hourly?.wind_speed_10m?.[indiceAgoraPraia]?.toLocaleString("pt-BR") ?? "—"} km/h</dd></div>
                         <div><dt className="text-xs text-tinta-suave">Maré</dt><dd className="mt-1 text-lg font-semibold">{mare.estado ?? "—"}</dd></div>
                         <div><dt className="text-xs text-tinta-suave">Próxima baixa-mar</dt><dd className="mt-1 text-lg font-semibold">{proximaBaixaMar ? formatarDataHora(proximaBaixaMar.horario).replace("Hoje, às ", "").replace("Amanhã, às ", "amanhã ") : "—"}</dd></div>
                     </dl>

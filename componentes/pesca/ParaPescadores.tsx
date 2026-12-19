@@ -6,9 +6,9 @@ import { Cartao, Rotulo, Secao, Selo, tomDoNivel, Valor } from "@/componentes/ba
 import { FOTOS } from "@/lib/fotos";
 import { estadoDaMare } from "@/utils/analises";
 import { calibracaoAtiva } from "@/utils/calibracaoMare";
-import { CALIBRACAO_MARE } from "@/services/mar";
+import { alturaParaExibir, CALIBRACAO_MARE } from "@/services/mar";
 import { faseDaLua } from "@/utils/lua";
-import { FUSO_ILHA, indiceHorarioAtual } from "@/utils/utilidades";
+import { formatarNumero, FUSO_ILHA, indiceHorarioAtual } from "@/utils/utilidades";
 
 function formatarDia(data: Date) {
     return data.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: FUSO_ILHA });
@@ -21,8 +21,10 @@ export default function ParaPescadores({ dados, analises }: { dados: DadosDoLoca
     const velocidadeVento = dados.climaAtual["Velocidade do vento"];
     const lua = faseDaLua();
     const mes = new Date().getMonth() + 1;
-    // A "andada" do caranguejo-uçá costuma ocorrer de janeiro a abril, perto das luas cheia e nova
-    const periodoAndada = mes >= 1 && mes <= 4;
+    // No Maranhão, os defesos da "andada" do caranguejo-uçá caem de fevereiro a abril, perto das luas cheia e nova
+    // (em 2026: Portaria Interministerial MPA/MMA nº 45). A captura de fêmeas é proibida de 1º/12 a 31/5 (Portaria IBAMA nº 34/2003).
+    const periodoAndada = mes >= 2 && mes <= 4;
+    const femeasProibidas = mes === 12 || mes <= 5;
     const iMar = indiceHorarioAtual(historicoMaritimo.hourly?.time || []);
     const ondas = (historicoMaritimo.hourly?.wave_height || []).slice(iMar, iMar + 24).filter((v): v is number => v !== null);
     const mare = estadoDaMare(historicoMaritimo.hourly?.time, historicoMaritimo.hourly?.sea_level_height_msl);
@@ -53,11 +55,11 @@ export default function ParaPescadores({ dados, analises }: { dados: DadosDoLoca
                     </Cartao>
                     <Cartao className="p-4!">
                         <Rotulo>Ondas, máx. 24 h</Rotulo>
-                        <div className="mt-3"><Valor valor={ondas.length ? Math.max(...ondas).toFixed(1) : null} unidade="m" /></div>
+                        <div className="mt-3"><Valor valor={ondas.length ? formatarNumero(Math.max(...ondas)) : null} unidade="m" /></div>
                     </Cartao>
                     <Cartao className="p-4!">
                         <Rotulo>Maré agora</Rotulo>
-                        <div className="mt-3"><Valor valor={mare.atual === null ? null : `${mare.atual > 0 ? "+" : ""}${mare.atual.toFixed(1)}`} unidade="m" /></div>
+                        <div className="mt-3"><Valor valor={mare.atual === null ? null : alturaParaExibir(mare.atual)} unidade="m" /></div>
                         <p className="mt-1.5 text-xs text-tinta-suave">{mare.estado ?? ""}</p>
                     </Cartao>
                     <Cartao className="p-4!">
@@ -76,7 +78,7 @@ export default function ParaPescadores({ dados, analises }: { dados: DadosDoLoca
                 <Cartao><TabuaMares dadosMar={historicoMaritimo} /></Cartao>
                 <p className="mt-3 max-w-3xl text-sm text-tinta-suave">
                     {calibracaoAtiva(CALIBRACAO_MARE)
-                        ? <>Modelo calibrado com a {CALIBRACAO_MARE.referencia} ({CALIBRACAO_MARE.pares} preamares e baixa-mares; erro médio de {CALIBRACAO_MARE.erroMedioMinutos} min e {CALIBRACAO_MARE.erroMedioAlturaM} m). Alturas em relação ao nível médio do mar.</>
+                        ? <>Modelo calibrado com a {CALIBRACAO_MARE.referencia} ({CALIBRACAO_MARE.pares} preamares e baixa-mares; diferença média de {CALIBRACAO_MARE.erroMedioMinutos} min e {formatarNumero(CALIBRACAO_MARE.erroMedioAlturaM ?? 0, 2)} m). É uma estimativa: para navegar, use a <a href="https://www.marinha.mil.br/chm/tabuas-de-mare" target="_blank" rel="noopener noreferrer" className="font-semibold text-anil underline">tábua da Marinha</a>.</>
                         : <>Horários e alturas vêm de um modelo oceânico, ainda sem calibração com a tábua oficial: a amplitude dentro da baía é maior. Para navegar, use a <a href="https://www.marinha.mil.br/chm/tabuas-de-mare" target="_blank" rel="noopener noreferrer" className="font-semibold text-anil underline">tábua da Marinha</a>.</>}
                 </p>
             </Secao>
@@ -85,11 +87,11 @@ export default function ParaPescadores({ dados, analises }: { dados: DadosDoLoca
             <Secao sobretitulo="Saber do mar" titulo="Lua, travessias e defeso" className="bg-white/50 border-y border-linha">
                 <div className="grid gap-4 md:grid-cols-3">
                     <Cartao destaque={lua.sizigia ? "atencao" : "anil"}>
-                        <p className="font-semibold text-anil-escuro">{lua.sizigia ? "Maré de sizígia (maré grande)" : "Maré de quadratura (maré morta)"}</p>
+                        <p className="font-semibold text-anil-escuro">{lua.sizigia ? "Maré de sizígia (maré grande)" : "Fora da sizígia (marés menores)"}</p>
                         <p className="mt-2 text-sm leading-relaxed">
                             {lua.sizigia
                                 ? "Lua nova ou cheia: preamar mais alta e baixa-mar mais baixa. Correntes mais fortes na baía. Bom para despesca de curral e coleta no mangue na baixa-mar."
-                                : "Quarto crescente ou minguante: menos diferença entre preamar e baixa-mar e correntes mais fracas."}
+                                : "Longe da lua nova e da lua cheia: menos diferença entre preamar e baixa-mar e correntes mais fracas. A menor amplitude vem nos quartos crescente e minguante."}
                         </p>
                         <p className="mt-3 text-xs text-tinta-suave">Lua cheia {formatarDia(lua.proximaCheia)} · Lua nova {formatarDia(lua.proximaNova)}</p>
                     </Cartao>
@@ -106,9 +108,12 @@ export default function ParaPescadores({ dados, analises }: { dados: DadosDoLoca
                             {periodoAndada
                                 ? lua.sizigia
                                     ? "Época de andada e perto de lua cheia ou nova: é provável que a captura esteja proibida nestes dias."
-                                    : "Época de andada (janeiro a abril). A captura costuma ser proibida perto das luas cheia e nova."
-                                : "Fora da época habitual de andada, que vai de janeiro a abril."}
+                                    : "Época de andada (fevereiro a abril no Maranhão). A captura fica proibida em alguns dias perto das luas cheia e nova."
+                                : "Fora da época de andada, que no Maranhão vai de fevereiro a abril."}
                         </p>
+                        {femeasProibidas && (
+                            <p className="mt-2 text-sm leading-relaxed">Até 31 de maio, a captura de fêmeas é proibida o tempo todo.</p>
+                        )}
                         <p className="mt-3 text-xs text-tinta-suave">As datas exatas saem todo ano em portaria federal. Confirme com o IBAMA ou a colônia de pescadores.</p>
                     </Cartao>
                 </div>

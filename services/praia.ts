@@ -34,8 +34,12 @@ export interface Praia {
 
 /**
  * Praias da Ilha do Maranhão (Upaon-Açu), de oeste para leste e depois para o sul.
- * Coordenadas das áreas de praia mapeadas no OpenStreetMap (natural=beach), município
- * conferido por geocodificação reversa. Paço do Lumiar não tem faixa de praia mapeada.
+ * Nomes e coordenadas das áreas de praia mapeadas no OpenStreetMap (natural=beach), conferidos
+ * em dez/2026 com o boletim de balneabilidade da SEMA e com geocodificação reversa do município.
+ * "Araçagy" segue a grafia da SEMA (no mapa aparece como Araçagi).
+ * Paço do Lumiar tem um trecho curto de costa, entre o Araçagy e o Olho de Porco: a SEMA lista
+ * um ponto do Olho de Porco no município, mas a praia fica quase toda em Raposa.
+ * "Orla de Ribamar" e "Raposa" são as faixas de praia das sedes, sem nome próprio no mapa.
  */
 export const PRAIAS_ILHA: Praia[] = [
     // São Luís
@@ -44,14 +48,16 @@ export const PRAIAS_ILHA: Praia[] = [
     { nome: "Guia", municipio: "São Luís", latitude: -2.5314, longitude: -44.3398 },
     { nome: "Bonfim", municipio: "São Luís", latitude: -2.5296, longitude: -44.3211 },
     { nome: "Ponta d'Areia", municipio: "São Luís", latitude: -2.4969, longitude: -44.3087 },
+    { nome: "Ponta do Farol", municipio: "São Luís", latitude: -2.4873, longitude: -44.2867 },
     { nome: "São Marcos", municipio: "São Luís", latitude: -2.4880, longitude: -44.2802 },
     { nome: "Calhau", municipio: "São Luís", latitude: -2.4830, longitude: -44.2540 },
     { nome: "Caolho", municipio: "São Luís", latitude: -2.4808, longitude: -44.2374 },
     { nome: "Olho d'Água", municipio: "São Luís", latitude: -2.4788, longitude: -44.2275 },
     // São José de Ribamar
     { nome: "Praia do Meio", municipio: "São José de Ribamar", latitude: -2.4704, longitude: -44.2081 },
-    { nome: "Araçagi", municipio: "São José de Ribamar", latitude: -2.4650, longitude: -44.1914 },
+    { nome: "Araçagy", municipio: "São José de Ribamar", latitude: -2.4650, longitude: -44.1914 },
     { nome: "Panaquatira", municipio: "São José de Ribamar", latitude: -2.4910, longitude: -44.0353 },
+    { nome: "Caúra", municipio: "São José de Ribamar", latitude: -2.5549, longitude: -44.0387 },
     { nome: "Orla de Ribamar", municipio: "São José de Ribamar", latitude: -2.5598, longitude: -44.0539 },
     { nome: "Boa Viagem", municipio: "São José de Ribamar", latitude: -2.5769, longitude: -44.0942 },
     { nome: "Jaraúna", municipio: "São José de Ribamar", latitude: -2.5902, longitude: -44.1032 },
@@ -67,7 +73,7 @@ export const PRAIAS_ILHA: Praia[] = [
 ];
 
 /** Ponta d'Areia como praia inicial (a mais conhecida da capital). */
-export const PRAIA_PADRAO = PRAIAS_ILHA[4];
+export const PRAIA_PADRAO = PRAIAS_ILHA.find(p => p.nome === "Ponta d'Areia")!;
 
 export function praiaMaisProxima(latitude: number, longitude: number): Praia {
     if (!latitude || !longitude) return PRAIA_PADRAO;

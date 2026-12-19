@@ -187,11 +187,11 @@ flowchart TD
     A --&gt; C3[Prevista nas próximas 3 h × 1,5]
     B[Nível do mar&lt;br/&gt;Open-Meteo Marine] --&gt; M[Maior maré nas próximas 3 h&lt;br/&gt;acima do nível médio × 4]
     C1 &amp; C2 &amp; C3 --&gt; CH[Componente chuva]
-    CH --&gt; Q{Chuva &lt; 1?}
-    M --&gt; Q
-    Q -- sim --&gt; B1[base = chuva + maré × 0,25&lt;br/&gt;maré sozinha pesa pouco]
-    Q -- não --&gt; B2[base = chuva + maré]
-    B1 &amp; B2 --&gt; P[pontuação = base × fator local]
+    CH --&gt; FR[peso da maré = chuva ÷ 20&lt;br/&gt;no mínimo 0,25 · no máximo 1]
+    M --&gt; B1
+    FR --&gt; B1[base = chuva + maré × peso da maré]
+    CH --&gt; B1
+    B1 --&gt; P[pontuação = base × fator local]
     F[Fator local] --&gt; P
     ALT[Altitude: menos de 5 m +0,5&lt;br/&gt;menos de 10 m +0,25 · mais de 25 m −0,2] --&gt; F
     HIST[Bairro com histórico de alagamento +0,25] --&gt; F

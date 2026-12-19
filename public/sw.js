@@ -1,5 +1,5 @@
 // Service worker do Tempo Ilha: deixa o app instalável e abre a última versão mesmo sem internet.
-const CACHE = 'tempo-ilha-v5';
+const CACHE = 'tempo-ilha-v6';
 
 self.addEventListener('install', (evento) => {
     evento.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(['/', '/icone.svg'])));

@@ -56,7 +56,7 @@ export default function Abertura({ situacao, motivoFalha, local, temperatura, se
                                     <p className="text-sm text-tinta-suave">Agora em <strong className="font-semibold text-tinta">{local}</strong></p>
                                     <div className="mt-2"><Valor valor={temperatura} unidade="°C" tamanho="lg" /></div>
                                     <p className="numero mt-2 text-sm text-tinta-suave">
-                                        Sensação de {sensacao ?? "—"}°C · {chuvaAgora ? `chovendo (${chuvaAgora} mm)` : "sem chuva agora"}
+                                        Sensação de {sensacao === null || sensacao === undefined ? "—" : sensacao.toLocaleString("pt-BR")}°C · {chuvaAgora ? `chovendo (${chuvaAgora.toLocaleString("pt-BR")} mm)` : "sem chuva agora"}
                                     </p>
                                 </div>
                                 <a href="#bairro" className="group text-right">

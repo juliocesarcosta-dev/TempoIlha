@@ -31,6 +31,27 @@ describe('calibração da maré', () => {
         expect(c.referencia).toBe('teste');
     });
 
+    it('com o nível médio da tábua, calcula o ajuste de nível', () => {
+        // A tábua sintética tem nível médio 3,4 m acima do zero da carta; o modelo oscila em torno de 0.
+        const pares = parearExtremos(extremosRefinados(tempos, modelo), tabuaSintetica());
+        const c = ajustarCalibracao(pares, 'teste', AGORA, 3.4);
+        expect(Math.abs(c.ajusteNivelM ?? 9)).toBeLessThanOrEqual(0.1);
+        expect(c.nivelMedioTabuaM).toBe(3.4);
+        // Se a estação informada tiver nível médio 0,3 m menor, o modelo precisa subir 0,3 m
+        const outro = ajustarCalibracao(pares, 'teste', AGORA, 3.1);
+        expect((outro.ajusteNivelM ?? 0) - (c.ajusteNivelM ?? 0)).toBeCloseTo(0.3, 2);
+    });
+
+    it('soma o ajuste de nível ao aplicar', () => {
+        const c = { ...SEM_CALIBRACAO, pares: 10, fatorAmplitude: 1, deslocamentoMinutos: 0, ajusteNivelM: -0.5 };
+        expect(aplicarCalibracao(tempos, modelo, c)[5]).toBeCloseTo((modelo[5] ?? 0) - 0.5, 2);
+    });
+
+    it('extremos refinados têm minutos, não só a hora cheia', () => {
+        const comMinutos = extremosRefinados(tempos, modelo).filter(e => !e.horario.endsWith(':00'));
+        expect(comMinutos.length).toBeGreaterThan(10);
+    });
+
     it('recusa calibrar com poucos pares', () => {
         expect(() => ajustarCalibracao([], 'x')).toThrow(/Poucos pares/);
     });

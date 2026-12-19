@@ -25,7 +25,7 @@ export const FOTOS = {
         src: "/fotos/azulejo-couto-fernandes.webp",
         alt: "Detalhe de azulejos azul-cobalto com flores brancas",
         legenda: "Azulejos da Travessa Couto Fernandes",
-        autor: "Prburley (recorte de Ar)",
+        autor: "Prburley (recorte de Aristeas)",
         licenca: "CC BY 4.0",
         pagina: "https://commons.wikimedia.org/wiki/File:Travessa_Couto_Fernandes_60_Centro_S%C3%A3o_Lu%C3%ADs_2025-6016_(pcorr,_crop).jpg",
     },

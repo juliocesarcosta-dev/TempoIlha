@@ -36,7 +36,7 @@ A aplicação vai além da previsão tradicional ao cruzar informações como ac
   - Mapa térmico visual do histórico e previsão recente.
 - **App instalável (PWA)** no celular, que abre mesmo sem internet (mostra a última versão da página).
 - **Identidade visual:** inspirada nos azulejos portugueses do Centro Histórico de São Luís. Paleta de uma cor só: o azul-cobalto do azulejo em tons, sobre o branco da cal; a gravidade dos avisos aparece pela intensidade do azul; tipografia Fraunces + Instrument Sans; símbolo de um azulejo com o sol sobre a baía; padrão de azulejo em SVG (`public/azulejo.svg`).
-- **Praias:** as 23 praias mapeadas da ilha (São Luís, São José de Ribamar e Raposa), com dados de chuva, vento e maré.
+- **Praias:** as 25 praias da ilha (São Luís, São José de Ribamar e Raposa, com o trecho de Paço do Lumiar no Olho de Porco), com dados de chuva, vento e maré.
 - **Fotos da ilha:** imagens do Wikimedia Commons com licença livre (CC0, domínio público e CC BY 4.0), com créditos na página (`lib/fotos.ts`).
 - **Responsividade:** Interface adaptada para dispositivos móveis e desktops.
 
@@ -58,14 +58,14 @@ A aplicação vai além da previsão tradicional ao cruzar informações como ac
 
 1. **Risco de Alagamento** (`utils/analises.ts`):
    `pontuação = (chuva 1 h × 2 + chuva 6 h + chuva prevista 3 h × 1,5 + maré acima do nível médio × 4) × fator do local`.
-   Sem chuva, a maré pesa só 25% (maré sozinha não alaga as ruas). O **fator do local** (`services/bairros.ts`) sobe em terreno abaixo de 5–10 m, em bairros da lista de histórico e com relatos recentes de moradores. Acima de 7 = Moderado; acima de 15 = Alto.
+   Sem chuva, a maré pesa só 25% (maré sozinha não alaga as ruas); o peso cresce aos poucos com a chuva e chega a 100% quando a pontuação da chuva passa de 20 (chuva forte). O **fator do local** (`services/bairros.ts`) sobe em terreno abaixo de 5–10 m, em bairros da lista de histórico e com relatos recentes de moradores. Acima de 7 = Moderado; acima de 15 = Alto.
    Relatos confirmados por vizinhos pesam o dobro dos não confirmados. Pesos e limiares ficam em `PARAMETROS_RISCO`.
 2. **Maré de sizígia:** fase da Lua calculada em `utils/lua.ts`; alerta quando há ≥ 5 mm de chuva previstos entre 2 h antes e 2 h depois de uma preamar de sizígia.
 3. **Condição de Pesca:** vento atual, pico de vento nas próximas 12 h e onda máxima.
 
 > Os limiares e a lista de bairros com histórico (`BAIRROS_COM_HISTORICO`) são uma **calibração inicial**. Para medir o acerto com ocorrências reais, preencha `dados-referencia/ocorrencias-alagamento.csv` e rode `npm run validar:risco` (relatório em `reports/validacao-risco.md`).
 >
-> O modelo de maré do Open-Meteo usa um ponto oceânico ao norte da ilha. Ele acerta o ritmo da maré, mas subestima a amplitude dentro da Baía de São Marcos. Para calibrar com a tábua da Marinha, preencha `dados-referencia/mare-marinha.csv` e rode `npm run calibrar:mare`.
+> **Maré calibrada com a tábua oficial da Marinha** (DHN, estação São Luís, 2026). O modelo do Open-Meteo usa um ponto oceânico ao norte da ilha: chegava 66 min adiantado e com amplitude 28% menor. Com a calibração (421 preamares e baixa-mares de set–dez/2026), a diferença média caiu para 8 min e 0,14 m, e o resultado se repete num período independente (jan–ago/2026: 67 min, ×1,27). A aba de pesca mostra os horários em minutos e as alturas acima do zero da carta, como na tábua. A tábua completa de 2026 está em `dados-referencia/tabua-marinha-sao-luis-2026.csv`. Para recalibrar com a tábua de 2027: `npm run calibrar:mare -- --nivel-medio 3.27 --referencia "…"`.
 
 ## Objetivo
 

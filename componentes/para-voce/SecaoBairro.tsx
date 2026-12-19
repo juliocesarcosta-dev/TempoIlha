@@ -5,8 +5,8 @@ import { Localizacao } from '@/hooks/useLocalizacao';
 import { DadosDoLocal } from '@/hooks/useDadosDoLocal';
 import { Analises } from '@/hooks/useAnalises';
 import { RelatosDaVizinhanca } from '@/hooks/useRelatos';
-import { estadoDaMare, mensagemAlerta, proximosExtremos } from '@/utils/analises';
-import { formatarDataHora } from '@/utils/utilidades';
+import { estadoDaMare, mensagemAlerta, proximosExtremosRefinados } from '@/utils/analises';
+import { formatarComSinal, formatarDataHora, formatarNumero } from '@/utils/utilidades';
 
 interface SecaoBairroProps {
     localizacao: Localizacao;
@@ -21,7 +21,7 @@ export default function SecaoBairro({ localizacao, dados, analises, vizinhanca }
     const { riscoAlagamento, alertaSizigia } = analises;
 
     const mare = estadoDaMare(mar.hourly?.time, mar.hourly?.sea_level_height_msl);
-    const proximaPreamar = proximosExtremos(mar.hourly?.time, mar.hourly?.sea_level_height_msl, 24).find(e => e.tipo === "Preamar");
+    const proximaPreamar = proximosExtremosRefinados(mar.hourly?.time, mar.hourly?.sea_level_height_msl, 24).find(e => e.tipo === "Preamar");
     const local = bairro ? `${bairro}${municipio ? `, ${municipio}` : ""}` : (municipio || "Ilha do Maranhão");
 
     return (
@@ -47,18 +47,18 @@ export default function SecaoBairro({ localizacao, dados, analises, vizinhanca }
                             <p className="mt-2 font-display text-5xl text-anil-escuro">{riscoAlagamento.nivel}</p>
                         </div>
                         <div className="numero text-right text-sm text-tinta-suave">
-                            <p>Pontuação <strong className="text-tinta">{riscoAlagamento.pontuacao}</strong></p>
-                            <p>Fator do local <strong className="text-tinta">×{riscoAlagamento.fatorLocal}</strong></p>
+                            <p>Pontuação <strong className="text-tinta">{riscoAlagamento.pontuacao.toLocaleString("pt-BR")}</strong></p>
+                            <p>Fator do local <strong className="text-tinta">×{riscoAlagamento.fatorLocal.toLocaleString("pt-BR")}</strong></p>
                         </div>
                     </div>
 
                     <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-linha pt-5 sm:grid-cols-4">
-                        <div><dt className="text-xs text-tinta-suave">Chuva 1 h</dt><dd className="numero mt-1 font-semibold">{riscoAlagamento.chuvaUltimaHora.toFixed(1)} mm</dd></div>
-                        <div><dt className="text-xs text-tinta-suave">Chuva 6 h</dt><dd className="numero mt-1 font-semibold">{riscoAlagamento.chuvaAcumulada6h.toFixed(1)} mm</dd></div>
-                        <div><dt className="text-xs text-tinta-suave">Próximas 3 h</dt><dd className="numero mt-1 font-semibold">{riscoAlagamento.chuvaPrevista3h.toFixed(1)} mm</dd></div>
+                        <div><dt className="text-xs text-tinta-suave">Chuva 1 h</dt><dd className="numero mt-1 font-semibold">{formatarNumero(riscoAlagamento.chuvaUltimaHora)} mm</dd></div>
+                        <div><dt className="text-xs text-tinta-suave">Chuva 6 h</dt><dd className="numero mt-1 font-semibold">{formatarNumero(riscoAlagamento.chuvaAcumulada6h)} mm</dd></div>
+                        <div><dt className="text-xs text-tinta-suave">Próximas 3 h</dt><dd className="numero mt-1 font-semibold">{formatarNumero(riscoAlagamento.chuvaPrevista3h)} mm</dd></div>
                         <div>
                             <dt className="text-xs text-tinta-suave">Maré</dt>
-                            <dd className="numero mt-1 font-semibold">{mare.atual === null ? "—" : `${mare.atual > 0 ? "+" : ""}${mare.atual.toFixed(1)} m, ${mare.estado}`}</dd>
+                            <dd className="numero mt-1 font-semibold">{mare.atual === null ? "—" : `${formatarComSinal(mare.atual)} m, ${mare.estado}`}</dd>
                         </div>
                     </dl>
 

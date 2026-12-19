@@ -74,7 +74,7 @@ export function Valor({ valor, unidade, tamanho = "md" }: { valor: number | stri
     const vazio = valor === null || valor === undefined || valor === "";
     return (
         <p className={`numero font-display ${classe} text-anil-escuro leading-none`}>
-            {vazio ? <span className="text-linha">—</span> : valor}
+            {vazio ? <span className="text-linha">—</span> : typeof valor === "number" ? valor.toLocaleString("pt-BR", { maximumFractionDigits: 2 }) : valor}
             {!vazio && unidade && <span className="ml-1 text-[0.45em] font-sans font-medium text-tinta-suave align-top">{unidade}</span>}
         </p>
     );

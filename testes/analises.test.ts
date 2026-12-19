@@ -28,6 +28,22 @@ describe('pontuacaoRisco e nivelDaPontuacao', () => {
     it('sem chuva, a maré pesa só uma fração', () => {
         expect(pontuacaoRisco({ chuvaUltimaHora: 0, chuvaAcumulada6h: 0, chuvaPrevista3h: 0, mareMax: 2 })).toBe(2 * PARAMETROS_RISCO.pesoMare * PARAMETROS_RISCO.fracaoMareSemChuva);
     });
+    it('garoa não libera o peso todo da maré (sem degrau)', () => {
+        // 0,4 mm na última hora, maré 1,7 m, terreno muito baixo: antes dava Moderado (14,5)
+        const garoa = pontuacaoRisco({ chuvaUltimaHora: 0.4, chuvaAcumulada6h: 0.7, chuvaPrevista3h: 0.9, mareMax: 1.7, fatorLocal: 1.5 });
+        expect(nivelDaPontuacao(garoa)).toBe('Baixo');
+        // o peso da maré cresce aos poucos: um pouco mais de chuva nunca reduz a pontuação
+        let anterior = 0;
+        for (let mm = 0; mm <= 12; mm += 0.5) {
+            const atual = pontuacaoRisco({ chuvaUltimaHora: mm, chuvaAcumulada6h: mm, chuvaPrevista3h: 0, mareMax: 1.7 });
+            expect(atual).toBeGreaterThanOrEqual(anterior);
+            anterior = atual;
+        }
+    });
+    it('com chuva forte, a maré conta inteira', () => {
+        // 5×2 + 10×1 + 4×1,5 = 26 ≥ 20 → maré inteira: 26 + 1,5×4 = 32
+        expect(pontuacaoRisco({ chuvaUltimaHora: 5, chuvaAcumulada6h: 10, chuvaPrevista3h: 4, mareMax: 1.5 })).toBe(32);
+    });
     it('maré abaixo do nível médio não soma', () => {
         expect(pontuacaoRisco({ chuvaUltimaHora: 1, chuvaAcumulada6h: 1, chuvaPrevista3h: 0, mareMax: -1 })).toBe(3);
     });
@@ -141,7 +157,7 @@ describe('verificarAlertaSizigia', () => {
     it('não alerta em quadratura, mesmo com chuva', () => {
         const alerta = cenario(diaQuadratura, 20);
         expect(alerta.ativo).toBe(false);
-        expect(alerta.mensagem).toMatch(/quadratura/);
+        expect(alerta.mensagem).toMatch(/Longe da sizígia/);
     });
 });
 
