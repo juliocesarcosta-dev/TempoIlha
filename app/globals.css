@@ -25,6 +25,10 @@ html {
 }
 
 body {
+  /* Palavras longas quebram em vez de empurrar a página para o lado (fonte aumentada no celular) */
+  overflow-wrap: break-word;
+  /* Rede de segurança: nada cria rolagem lateral na página inteira */
+  overflow-x: clip;
   background: var(--color-cal);
   color: var(--color-tinta);
   font-family: var(--font-sans);

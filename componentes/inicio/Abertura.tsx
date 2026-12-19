@@ -18,7 +18,7 @@ export default function Abertura({ situacao, motivoFalha, local, temperatura, se
     const foto = FOTOS.ruaPortugal;
 
     return (
-        <section id="inicio" className="scroll-mt-24">
+        <section id="inicio" className="scroll-mt-32 sm:scroll-mt-24">
             <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 pt-10 pb-14 md:grid-cols-[1.05fr_1fr] md:gap-14 md:px-8 md:pt-16 md:pb-20">
                 <div>
                     <p className="text-sm font-semibold text-anil">Ilha de Upaon-Açu, Maranhão</p>

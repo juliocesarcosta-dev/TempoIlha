@@ -7,7 +7,7 @@ export default function CabecalhoSimples({ titulo }: { titulo?: string }) {
     return (
         <header className="sticky top-0 z-30 border-b border-linha bg-cal/90 backdrop-blur">
             <Azulejo tamanho={8} className="h-2" />
-            <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-5 md:px-8">
+            <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-3 sm:px-5 md:px-8">
                 <Link href="/" className="shrink-0" aria-label="Tempo Ilha, voltar ao início">
                     <Marca />
                 </Link>

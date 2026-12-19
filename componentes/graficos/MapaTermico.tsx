@@ -41,7 +41,7 @@ export default function MapaTermico({ dados, tipo }: MapaTermicoProps) {
         <div className="rounded-2xl border border-linha bg-white/80 p-5 md:p-6">
             <div className="flex flex-wrap items-baseline justify-between gap-3">
                 <p className="font-semibold text-anil-escuro">Temperatura hora a hora</p>
-                <div className="flex items-center gap-2 text-xs text-tinta-suave">
+                <div className="flex flex-wrap items-center gap-2 text-xs text-tinta-suave">
                     <span>mais fresco</span>
                     <span className="flex overflow-hidden rounded-full">
                         {ESCALA.map(c => <span key={c} className="h-2.5 w-4" style={{ background: c }} />)}

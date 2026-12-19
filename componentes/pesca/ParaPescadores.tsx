@@ -14,6 +14,11 @@ function formatarDia(data: Date) {
     return data.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: FUSO_ILHA });
 }
 
+/** Pontos de quebra (hífen invisível) para o nome da lua caber no cartão estreito do celular com fonte aumentada. */
+function hifenizarLua(nome: string) {
+    return nome.replace("Crescente", "Cres\u00ADcente").replace("Minguante", "Min\u00ADguante");
+}
+
 /** Aba "Pesca e marés": condição para sair, tábua de marés, lua, travessias e defeso. */
 export default function ParaPescadores({ dados, analises }: { dados: DadosDoLocal; analises: Analises }) {
     const { carregando, municipio, bairro, mar: historicoMaritimo } = dados;
@@ -35,12 +40,12 @@ export default function ParaPescadores({ dados, analises }: { dados: DadosDoLoca
             {/* ABERTURA DA PESCA */}
             <section className="mx-auto max-w-6xl px-5 pt-8 md:px-8 md:pt-12">
                 <div className="grid overflow-hidden rounded-3xl bg-anil-escuro text-cal md:grid-cols-[1fr_1.1fr]">
-                    <div className="flex flex-col justify-end p-6 md:p-10">
+                    <div className="flex min-w-0 flex-col justify-end p-6 md:p-10">
                         <p className="text-sm text-cal/80">Pesca e marés · {carregando ? "localizando…" : (bairro || municipio || "Ilha do Maranhão")}</p>
                         <h1 className="mt-2 font-display text-4xl md:text-5xl lg:text-6xl">{condicaoPesca.nivel}</h1>
                         <p className="mt-3 max-w-xl text-cal/85">{condicaoPesca.mensagem}</p>
                     </div>
-                    <figure className="flex flex-col">
+                    <figure className="flex min-w-0 flex-col">
                         <div className="relative aspect-[4/3] md:aspect-auto md:min-h-[340px] md:flex-1">
                             <Image src={foto.src} alt={foto.alt} fill priority sizes="(min-width: 768px) 55vw, 100vw" className="object-cover" />
                         </div>
@@ -64,7 +69,7 @@ export default function ParaPescadores({ dados, analises }: { dados: DadosDoLoca
                     </Cartao>
                     <Cartao className="p-4!">
                         <Rotulo>Lua</Rotulo>
-                        <p className="mt-3 font-display text-2xl leading-none text-anil-escuro">{lua.nome}</p>
+                        <p className="mt-3 font-display text-lg leading-tight text-anil-escuro hyphens-manual sm:text-2xl sm:leading-none">{hifenizarLua(lua.nome)}</p>
                         <p className="numero mt-1.5 text-xs text-tinta-suave">{Math.round(lua.iluminacao * 100)}% iluminada</p>
                     </Cartao>
                 </div>

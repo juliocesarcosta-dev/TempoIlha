@@ -39,7 +39,7 @@ export function Secao({ id, sobretitulo, titulo, descricao, children, className 
     className?: string;
 }) {
     return (
-        <section id={id} className={`scroll-mt-24 py-14 md:py-20 ${className}`}>
+        <section id={id} className={`scroll-mt-32 sm:scroll-mt-24 py-14 md:py-20 ${className}`}>
             <div className="mx-auto max-w-6xl px-5 md:px-8">
                 <header className="mb-8 md:mb-10 max-w-2xl">
                     {sobretitulo && <p className="text-sm font-semibold text-anil mb-2">{sobretitulo}</p>}
@@ -58,7 +58,7 @@ export function Cartao({ children, className = "", destaque }: { children: React
         : destaque === "atencao" ? "border-anil/25 bg-anil-claro/50"
         : "border-linha bg-white/80";
     return (
-        <div className={`rounded-2xl border p-5 md:p-6 ${fundo} ${className}`}>
+        <div className={`min-w-0 rounded-2xl border p-5 md:p-6 ${fundo} ${className}`}>
             {children}
         </div>
     );
@@ -75,6 +75,7 @@ export function Valor({ valor, unidade, tamanho = "md" }: { valor: number | stri
     return (
         <p className={`numero font-display ${classe} text-anil-escuro leading-none`}>
             {vazio ? <span className="text-linha">—</span> : typeof valor === "number" ? valor.toLocaleString("pt-BR", { maximumFractionDigits: 2 }) : valor}
+            {!vazio && unidade && <wbr />}
             {!vazio && unidade && <span className="ml-1 text-[0.45em] font-sans font-medium text-tinta-suave align-top">{unidade}</span>}
         </p>
     );
