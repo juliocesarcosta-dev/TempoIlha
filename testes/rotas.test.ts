@@ -112,3 +112,15 @@ describe('POST /api/relatos/[id]/avaliacao (moderação)', () => {
         expect((await avaliar(crypto.randomUUID(), 'confirma', '9.9.9.9')).status).toBe(404);
     });
 });
+
+describe('tipoDaChave (diagnóstico do Supabase)', () => {
+    const jwt = (role: string) => `x.${Buffer.from(JSON.stringify({ role })).toString('base64url')}.y`;
+    it('reconhece chave secreta e chave pública', async () => {
+        const { tipoDaChave } = await import('@/lib/supabase');
+        expect(tipoDaChave('sb_secret_abc')).toBe('servidor');
+        expect(tipoDaChave('sb_publishable_abc')).toBe('publica');
+        expect(tipoDaChave(jwt('service_role'))).toBe('servidor');
+        expect(tipoDaChave(jwt('anon'))).toBe('publica');
+        expect(tipoDaChave('qualquer-coisa')).toBe('desconhecida');
+    });
+});

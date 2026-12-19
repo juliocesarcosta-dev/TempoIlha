@@ -50,8 +50,20 @@ const paraRelato = (l: LinhaRelato): Relato => comVotos({
     longitude: Number(l.longitude),
 }, (l.avaliacoes_relatos ?? []).map(a => a.voto));
 
-function falhou(operacao: string, erro: { message: string } | null): never {
-    console.error(`[Tempo Ilha] Supabase: falha ao ${operacao}`, erro?.message);
+/** Explicação para os erros mais comuns de configuração, que aparecem no log do servidor. */
+function dicaDoErro(erro: { message: string; code?: string } | null) {
+    if (!erro) return '';
+    if (erro.code === '42501' || /permission denied|row-level security/i.test(erro.message))
+        return ' → o banco recusou a chave. SUPABASE_SERVICE_ROLE_KEY precisa ser a chave secreta (sb_secret_... ou service_role), não a anon/publishable.';
+    if (erro.code === '42P01' || erro.code === 'PGRST205' || /does not exist|Could not find the table/i.test(erro.message))
+        return ' → a tabela não existe. Rode as migrações de supabase/migrations/ no SQL Editor, em ordem.';
+    if (/Invalid API key|JWT/i.test(erro.message))
+        return ' → chave inválida ou de outro projeto. Confira se SUPABASE_URL e a chave são do mesmo projeto.';
+    return '';
+}
+
+function falhou(operacao: string, erro: { message: string; code?: string } | null): never {
+    console.error(`[Tempo Ilha] Supabase: falha ao ${operacao}: ${erro?.message ?? ''}${dicaDoErro(erro)}`);
     throw new Error(`Falha ao ${operacao}.`);
 }
 
