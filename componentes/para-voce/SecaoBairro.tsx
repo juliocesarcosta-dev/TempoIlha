@@ -84,8 +84,9 @@ export default function SecaoBairro({ localizacao, dados, analises, vizinhanca }
                 <RelatosMoradores
                     bairro={bairro}
                     municipio={municipio}
-                    latitude={localizacao.latitude}
-                    longitude={localizacao.longitude}
+                    // Sem a localização real não dá para relatar: o relato ficaria no Centro, e não onde a pessoa está
+                    latitude={localizacao.aproximada ? 0 : localizacao.latitude}
+                    longitude={localizacao.aproximada ? 0 : localizacao.longitude}
                     vizinhanca={vizinhanca}
                 />
             </div>

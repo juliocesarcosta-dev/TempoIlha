@@ -26,8 +26,7 @@ export default function PaginaInicial() {
     const vizinhanca = useRelatos();
     const analises = useAnalises(dados, vizinhanca.relatos, vizinhanca.momento);
 
-    const situacao = localizacao.falha && !localizacao.temLocalizacao ? "sem-localizacao"
-        : !localizacao.temLocalizacao ? "buscando"
+    const situacao = !localizacao.temLocalizacao ? "buscando"
         : dados.carregando ? "carregando"
         : "pronto";
     const local = [dados.bairro, dados.municipio].filter(Boolean).join(", ");
@@ -41,6 +40,7 @@ export default function PaginaInicial() {
                     <>
                         <Abertura
                             situacao={situacao}
+                            aproximada={localizacao.aproximada}
                             motivoFalha={localizacao.falha}
                             local={local || "sua região"}
                             temperatura={dados.climaAtual.Temperatura}

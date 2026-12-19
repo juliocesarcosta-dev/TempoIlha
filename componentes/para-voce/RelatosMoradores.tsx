@@ -128,6 +128,9 @@ export default function RelatosMoradores({ bairro, municipio, latitude, longitud
                 </details>
             )}
 
+            {!aberto && !latitude && (
+                <p className="mb-3 text-sm text-tinta-suave">Para relatar, permita a localização: o relato fica marcado onde você está.</p>
+            )}
             {!aberto ? (
                 <button
                     onClick={() => { setAberto(true); setRetorno(null); }}

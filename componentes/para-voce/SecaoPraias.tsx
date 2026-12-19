@@ -24,7 +24,7 @@ export default function SecaoPraias({ localizacao, mar, melhorHoraPraia }: Secao
     const { latitude, longitude } = localizacao;
     const [praiaEscolhida, setPraiaSelecionada] = useState<Praia | null>(null);
     const [municipioEscolhido, setMunicipioPraias] = useState<MunicipioIlha | null>(null);
-    const praiaSelecionada = praiaEscolhida ?? (latitude && longitude ? praiaMaisProxima(latitude, longitude) : PRAIA_PADRAO);
+    const praiaSelecionada = praiaEscolhida ?? (latitude && longitude && !localizacao.aproximada ? praiaMaisProxima(latitude, longitude) : PRAIA_PADRAO);
     const municipioPraias = municipioEscolhido ?? praiaSelecionada.municipio;
     const [climaPraia, setClimaPraia] = useState<ClimaPraia>({});
     const indiceAgoraPraia = indiceHorarioAtual(climaPraia.hourly?.time || []);

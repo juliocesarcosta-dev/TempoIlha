@@ -4,7 +4,9 @@ import { FOTOS } from '@/lib/fotos';
 import { Esqueleto, Selo, tomDoNivel, Valor } from '@/componentes/base/ui';
 
 interface AberturaProps {
-    situacao: "buscando" | "carregando" | "pronto" | "sem-localizacao";
+    situacao: "buscando" | "carregando" | "pronto";
+    /** sem a localização da pessoa: os dados são do Centro de São Luís */
+    aproximada: boolean;
     motivoFalha: string;
     local: string;
     temperatura?: number;
@@ -14,7 +16,7 @@ interface AberturaProps {
     aoPedirLocalizacao: () => void;
 }
 
-export default function Abertura({ situacao, motivoFalha, local, temperatura, sensacao, chuvaAgora, nivelRisco, aoPedirLocalizacao }: AberturaProps) {
+export default function Abertura({ situacao, aproximada, motivoFalha, local, temperatura, sensacao, chuvaAgora, nivelRisco, aoPedirLocalizacao }: AberturaProps) {
     const foto = FOTOS.ruaPortugal;
 
     return (
@@ -30,12 +32,14 @@ export default function Abertura({ situacao, motivoFalha, local, temperatura, se
                     </p>
 
                     <div className="mt-8 rounded-2xl border border-linha bg-white/80 p-5">
-                        {situacao === "sem-localizacao" && (
-                            <div>
-                                <p className="font-semibold text-anil-escuro">Precisamos da sua localização</p>
-                                <p className="mt-1 text-sm text-tinta-suave">{motivoFalha} Ela é usada só no seu aparelho para buscar os dados e nunca é guardada.</p>
-                                <button onClick={aoPedirLocalizacao} className="mt-4 rounded-full bg-anil px-5 py-2.5 text-sm font-semibold text-cal hover:bg-anil-escuro">
-                                    Tentar de novo
+                        {aproximada && (
+                            <div className="mb-4 border-b border-linha pb-4 text-sm">
+                                <p className="font-semibold text-anil-escuro">Mostrando o Centro de São Luís</p>
+                                <p className="mt-1 text-tinta-suave">
+                                    {motivoFalha || "Sua localização está demorando."} Para ver o seu bairro, permita a localização. Ela é usada só no seu aparelho e nunca é guardada.
+                                </p>
+                                <button onClick={aoPedirLocalizacao} className="mt-3 rounded-full bg-anil px-4 py-2 text-sm font-semibold text-cal hover:bg-anil-escuro">
+                                    Usar minha localização
                                 </button>
                             </div>
                         )}
