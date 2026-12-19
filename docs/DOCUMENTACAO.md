@@ -447,7 +447,7 @@ Corpo: `{ voto: "confirma" | "contesta" }`
 | BigDataCloud | Município a partir da coordenada | navegador |
 | Nominatim / OpenStreetMap | Bairro a partir da coordenada | navegador |
 | OpenStreetMap (Overpass) | Coordenadas das 25 praias, levantadas uma vez e fixadas em `services/praia.ts` | — |
-| SEMA-MA | Link do boletim de balneabilidade | link |
+| SEMA-MA | Link dos laudos de balneabilidade ([sema.ma.gov.br/laudos-de-balneabilidade](https://www.sema.ma.gov.br/laudos-de-balneabilidade)) | link |
 | Marinha (CHM) | Link da tábua oficial de marés | link |
 | Tiles do OpenStreetMap | Fundo do mapa do painel de parceiros | navegador (`/parceiros`) |
 | Wikimedia Commons | Fotos da ilha, guardadas em `public/fotos` | — |

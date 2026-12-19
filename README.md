@@ -124,4 +124,4 @@ npm test
 
 ---
 
-© Tempo Ilha. Todos os direitos reservados. As fotografias pertencem aos seus autores e seguem as licenças indicadas nos créditos.
+© 2026 @juliocesarcosta-dev. Todos os direitos reservados: o código está aberto para consulta, mas não pode ser copiado, modificado ou publicado sem autorização. Veja o arquivo [LICENSE](LICENSE). As fotografias, os dados do OpenStreetMap, a tábua da Marinha e as bibliotecas seguem as próprias licenças.

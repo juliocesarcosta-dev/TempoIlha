@@ -21,7 +21,7 @@ export function formatarHorarioPraia(isoString: string | undefined): string {
 }
 
 // Boletim oficial de balneabilidade das praias (Secretaria de Meio Ambiente do Maranhão)
-export const URL_BALNEABILIDADE = "https://www.sema.ma.gov.br/";
+export const URL_BALNEABILIDADE = "https://www.sema.ma.gov.br/laudos-de-balneabilidade";
 
 export type MunicipioIlha = "São Luís" | "São José de Ribamar" | "Raposa";
 
@@ -36,7 +36,7 @@ export interface Praia {
  * Praias da Ilha do Maranhão (Upaon-Açu), de oeste para leste e depois para o sul.
  * Nomes e coordenadas das áreas de praia mapeadas no OpenStreetMap (natural=beach), conferidos
  * em dez/2026 com o boletim de balneabilidade da SEMA e com geocodificação reversa do município.
- * "Araçagy" segue a grafia da SEMA (no mapa aparece como Araçagi).
+ * "Araçagy" segue a grafia da SEMA (no mapa aparece como Araçagi). "Catatiua" conferido localmente (no mapa: Caratiua).
  * Paço do Lumiar tem um trecho curto de costa, entre o Araçagy e o Olho de Porco: a SEMA lista
  * um ponto do Olho de Porco no município, mas a praia fica quase toda em Raposa.
  * "Orla de Ribamar" e "Raposa" são as faixas de praia das sedes, sem nome próprio no mapa.
@@ -65,7 +65,7 @@ export const PRAIAS_ILHA: Praia[] = [
     { nome: "Juçatuba", municipio: "São José de Ribamar", latitude: -2.6112, longitude: -44.1069 },
     { nome: "Satuba", municipio: "São José de Ribamar", latitude: -2.6164, longitude: -44.1080 },
     { nome: "Tabuleiro", municipio: "São José de Ribamar", latitude: -2.6392, longitude: -44.1159 },
-    { nome: "Caratiua", municipio: "São José de Ribamar", latitude: -2.6429, longitude: -44.1188 },
+    { nome: "Catatiua", municipio: "São José de Ribamar", latitude: -2.6429, longitude: -44.1188 },
     // Raposa
     { nome: "Olho de Porco", municipio: "Raposa", latitude: -2.4595, longitude: -44.1734 },
     { nome: "Mangue Seco", municipio: "Raposa", latitude: -2.4522, longitude: -44.1611 },

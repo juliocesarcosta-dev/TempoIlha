@@ -1,6 +1,6 @@
 import { proximosExtremosRefinados } from '@/utils/analises';
-import { dataUTC, formatarNumero, FUSO_ILHA } from '@/utils/utilidades';
-import { alturaParaExibir, DadosMaritimos, NIVEL_MEDIO_TABUA } from '@/services/mar';
+import { dataUTC, FUSO_ILHA } from '@/utils/utilidades';
+import { alturaParaExibir, DadosMaritimos } from '@/services/mar';
 
 interface TabuaMaresProps {
     dadosMar: DadosMaritimos;
@@ -40,12 +40,6 @@ export default function TabuaMares({ dadosMar, horas = 72 }: TabuaMaresProps) {
                     </ol>
                 </div>
             ))}
-            <p className="border-t border-linha pt-4 text-xs text-tinta-suave">
-                {NIVEL_MEDIO_TABUA === null
-                    ? "Alturas em relação ao nível médio do mar (modelo Open-Meteo). "
-                    : `Alturas acima do zero da carta, como na tábua da Marinha (nível médio: ${formatarNumero(NIVEL_MEDIO_TABUA, 2)} m). `}
-                Para navegar, confira a <a className="underline" href="https://www.marinha.mil.br/chm/tabuas-de-mare" target="_blank" rel="noopener noreferrer">tábua oficial da Marinha</a>.
-            </p>
         </div>
     );
 }

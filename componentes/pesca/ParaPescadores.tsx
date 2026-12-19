@@ -6,7 +6,7 @@ import { Cartao, Rotulo, Secao, Selo, tomDoNivel, Valor } from "@/componentes/ba
 import { FOTOS } from "@/lib/fotos";
 import { estadoDaMare } from "@/utils/analises";
 import { calibracaoAtiva } from "@/utils/calibracaoMare";
-import { alturaParaExibir, CALIBRACAO_MARE } from "@/services/mar";
+import { alturaParaExibir, CALIBRACAO_MARE, NIVEL_MEDIO_TABUA } from "@/services/mar";
 import { faseDaLua } from "@/utils/lua";
 import { formatarNumero, FUSO_ILHA, indiceHorarioAtual } from "@/utils/utilidades";
 
@@ -74,12 +74,17 @@ export default function ParaPescadores({ dados, analises }: { dados: DadosDoLoca
             </section>
 
             {/* TÁBUA */}
-            <Secao sobretitulo="Tábua de marés" titulo="Preamar e baixa-mar, próximos 3 dias">
+            <Secao
+                sobretitulo="Tábua de marés"
+                titulo="Preamar e baixa-mar, próximos 3 dias"
+                descricao={<><strong className="text-tinta">Preamar</strong> é a maré cheia: o momento em que a água chega ao ponto mais alto. <strong className="text-tinta">Baixa-mar</strong> é a maré vazia, o ponto mais baixo. Na ilha, uma sucede a outra a cada 6 horas, mais ou menos, duas vezes por dia.</>}
+            >
                 <Cartao><TabuaMares dadosMar={historicoMaritimo} /></Cartao>
                 <p className="mt-3 max-w-3xl text-sm text-tinta-suave">
                     {calibracaoAtiva(CALIBRACAO_MARE)
-                        ? <>Modelo calibrado com a {CALIBRACAO_MARE.referencia} ({CALIBRACAO_MARE.pares} preamares e baixa-mares; diferença média de {CALIBRACAO_MARE.erroMedioMinutos} min e {formatarNumero(CALIBRACAO_MARE.erroMedioAlturaM ?? 0, 2)} m). É uma estimativa: para navegar, use a <a href="https://www.marinha.mil.br/chm/tabuas-de-mare" target="_blank" rel="noopener noreferrer" className="font-semibold text-anil underline">tábua da Marinha</a>.</>
-                        : <>Horários e alturas vêm de um modelo oceânico, ainda sem calibração com a tábua oficial: a amplitude dentro da baía é maior. Para navegar, use a <a href="https://www.marinha.mil.br/chm/tabuas-de-mare" target="_blank" rel="noopener noreferrer" className="font-semibold text-anil underline">tábua da Marinha</a>.</>}
+                        ? <>Estimativa calibrada com a {CALIBRACAO_MARE.referencia}: diferença média de {CALIBRACAO_MARE.erroMedioMinutos} min e {formatarNumero(CALIBRACAO_MARE.erroMedioAlturaM ?? 0, 2)} m.{NIVEL_MEDIO_TABUA !== null && <> Alturas acima do zero da carta, como na tábua (nível médio: {formatarNumero(NIVEL_MEDIO_TABUA, 2)} m).</>}</>
+                        : <>Estimativa de um modelo oceânico, ainda sem calibração com a tábua oficial: a amplitude dentro da baía é maior. Alturas em relação ao nível médio do mar.</>}
+                    {" "}Para navegar, use a <a href="https://www.marinha.mil.br/chm/tabuas-de-mare" target="_blank" rel="noopener noreferrer" className="font-semibold text-anil underline">tábua oficial da Marinha</a>.
                 </p>
             </Secao>
 

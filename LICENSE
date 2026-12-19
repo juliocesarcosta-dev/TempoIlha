@@ -1,0 +1,51 @@
+Tempo Ilha
+Copyright (c) 2026 @juliocesarcosta-dev (https://github.com/juliocesarcosta-dev)
+Todos os direitos reservados.
+
+O código-fonte, o design, os textos, a marca "Tempo Ilha", o símbolo e o padrão de azulejo
+deste repositório são de propriedade do autor e estão protegidos pela Lei de Direitos
+Autorais (Lei nº 9.610/1998) e pela Lei de Software (Lei nº 9.609/1998).
+
+O código está público para consulta. Isso não concede licença de uso. Sem autorização
+prévia e por escrito do autor, não é permitido:
+
+  - copiar, modificar, distribuir, sublicenciar ou vender este código, no todo ou em parte;
+  - publicar ou hospedar o site, ou um derivado dele, com este ou outro nome;
+  - usar a marca, o símbolo ou a identidade visual do Tempo Ilha.
+
+É permitido ler o código e fazer um fork no GitHub apenas para visualização e para propor
+melhorias por pull request, conforme os Termos de Serviço do GitHub. Para outros usos,
+peça autorização em https://github.com/juliocesarcosta-dev.
+
+
+MATERIAL DE TERCEIROS
+
+Os itens abaixo não são do autor e seguem as próprias licenças. Esta licença não se aplica
+a eles.
+
+  - Fotografias em public/fotos: Wikimedia Commons, com autor e licença (CC BY 4.0, CC0 ou
+    domínio público) indicados em lib/fotos.ts e na própria página.
+  - Dados de mapa, bairros e praias: © colaboradores do OpenStreetMap, licença ODbL
+    (https://www.openstreetmap.org/copyright).
+  - Tábua de marés em dados-referencia/tabua-marinha-sao-luis-2026.csv: Marinha do Brasil,
+    Diretoria de Hidrografia e Navegação (DHN/CHM).
+  - Dados meteorológicos e marítimos: Open-Meteo (https://open-meteo.com), CC BY 4.0.
+  - Bibliotecas em package.json (Next.js, React, Recharts, Leaflet, Supabase e outras):
+    cada uma com a sua licença de código aberto.
+
+
+AVISO
+
+O software é fornecido "no estado em que se encontra", sem garantia de qualquer tipo.
+As informações de risco de alagamento, maré e condições do mar são estimativas e não
+substituem os avisos oficiais da Defesa Civil, do INMET ou da Marinha do Brasil.
+
+
+---
+
+Tempo Ilha
+Copyright (c) 2026 @juliocesarcosta-dev. All rights reserved.
+
+The source code is published for viewing only. No license is granted to copy, modify,
+distribute, host or use it without the author's prior written permission. Third-party
+material listed above keeps its own license.
